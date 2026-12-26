@@ -108,3 +108,8 @@ python -m vista_lab analyze --video clip.mov --calibration results/desk.json --s
 2. 亲自复算静止抖动、急转弯滞后与至少一个失败片段。明确区分处理耗时和源时间上的响应滞后。
 3. 如需声称真实精度，请另采集获得授权的视频并独立标注，实测标定板和检查点。公开的数值均来自合成实验。
 4. 按课程规定说明 AI 在代码、文档和测试中的协助。只陈述自己实际完成并能独立说明的工作。V5 仅为未来设计，本轮没有驱动实体硬件。
+## 研究模式
+
+使用当前主分支安装，启动工作台后点击 **Research modes**。默认访问地址为 `http://127.0.0.1:8765/research`。旧版单文件回放仅用于演示。每次评分独立保存到 `results/research`，详情见[英文操作说明](research-modes.md)。**Study files** 提供历史英文 PDF 和包含数据表的 ZIP。
+
+1. **Video labels** 打开本地视频，暂停后点选目标中心，用 H 标记遮挡，方向键逐帧移动。**Save draft** 保存草稿，**Score labels** 计算误差并导出。可先用 **Use practice labels** 检查流程。

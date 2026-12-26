@@ -450,6 +450,7 @@ function setCamera(enabled) {
   ])
     $(id).disabled = enabled;
   $("newCaption").textContent = enabled ? "Stop camera" : "New run";
+  $("researchTab").hidden = enabled;
   $("resetTrack").hidden = !enabled;
   $("pdf").hidden = $("export").hidden = enabled;
   icon($("new").firstElementChild, enabled ? "close" : "add");

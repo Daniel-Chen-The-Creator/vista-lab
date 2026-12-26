@@ -23,6 +23,8 @@ from .hand.protocol import ZoneConfig
 from .live import LiveCamera
 from .model import DetectionConfig
 from .replay import page, picture, view
+from .research import web as studio
+from .research.media import Memory
 from .run import synthetic_run, video_run
 from .synthetic import Sequence
 
@@ -36,6 +38,8 @@ class Workbench(ThreadingHTTPServer):
     def __init__(self, db: Path, port: int = 8765):
         self.database = db
         self.camera = LiveCamera()
+        self.memory = Memory()
+        self.practice_id = None
         self.cache: OrderedDict[str, list[str]] = OrderedDict()
         self.cache_lock = threading.Lock()
         self.writer = threading.Lock()
@@ -72,7 +76,7 @@ class Handler(BaseHTTPRequestHandler):
         self.send_header("Referrer-Policy", "no-referrer")
         self.send_header(
             "Content-Security-Policy",
-            "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'",
+            "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'",
         )
         if name:
             self.send_header("Content-Disposition", f'attachment; filename="{name}"')
@@ -104,6 +108,10 @@ class Handler(BaseHTTPRequestHandler):
         if self.command == "GET" and path == "/":
             self.respond(page().encode("utf-8"), "text/html; charset=utf-8")
             return
+        if self.command == "GET" and path == "/research":
+            return self.respond(studio.studio_page(), "text/html; charset=utf-8")
+        if self.command == "GET" and path.startswith("/api/studio/"):
+            return studio.get(self, path)
         if self.command == "POST":
             if path.startswith("/api/camera/"):
                 return self.camera_route(path, self.read_json())
@@ -112,6 +120,8 @@ class Handler(BaseHTTPRequestHandler):
                 return
             try:
                 with Store(self.server.database) as store:
+                    if path.startswith("/api/studio/"):
+                        return studio.post(self, store, path)
                     if path == "/api/demo":
                         obj = self.read_json()
                         spec = Sequence(scene=obj["scene"], seed=obj["seed"])
@@ -168,8 +178,8 @@ class Handler(BaseHTTPRequestHandler):
             raise ValueError("Incomplete request")
         return data
 
-    def read_json(self):
-        data = json.loads(self.read_body(16384))
+    def read_json(self, limit=16384):
+        data = json.loads(self.read_body(limit))
         if not isinstance(data, dict):
             raise ValueError("Expected a JSON object")
         return data

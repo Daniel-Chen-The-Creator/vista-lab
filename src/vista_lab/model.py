@@ -27,6 +27,7 @@ class DetectionConfig:
     max_speed_px_s: float = 800.0
     gate_margin_px: float = 18.0
     coast_ms: float = 350.0
+    shape: Literal["disc", "blur"] = "disc"
     association: Literal["instant", "trend"] = "trend"
 
     @classmethod
@@ -35,6 +36,8 @@ class DetectionConfig:
         return cls(**{"association": "instant", **values})
 
     def __post_init__(self) -> None:
+        if self.shape not in ("disc", "blur"):
+            raise ValueError("Unknown shape profile")
         if self.association not in ("instant", "trend"):
             raise ValueError("Unknown association rule")
         for name in ("hue_low", "hue_high", "saturation_min", "value_min"):

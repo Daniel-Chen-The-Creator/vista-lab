@@ -838,3 +838,33 @@ dialog .actions {
     gap: 10px;
   }
 }
+
+.researchLink {
+  color: var(--blue);
+  padding: 7px 14px;
+  text-decoration: none;
+  font-weight: 620;
+  font-size: 13px;
+  border-radius: 8px;
+}
+.researchLink:hover {
+  background: white;
+}
+@media (max-width: 950px) {
+  nav button,
+  .researchLink {
+    padding: 7px 9px;
+  }
+}
+@media (max-width: 760px) {
+  .researchLink {
+    font-size: 12px;
+    line-height: 1.16;
+    text-align: center;
+    padding: 6px 1px;
+    flex: 1;
+  }
+  nav {
+    gap: 2px;
+  }
+}

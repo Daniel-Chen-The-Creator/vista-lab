@@ -32,11 +32,35 @@ def candidates(image: Image, cfg: DetectionConfig) -> list[Detection]:
         mask = cv2.bitwise_or(segment(0, cfg.hue_high), segment(cfg.hue_low, 179))
     mask = cv2.morphologyEx(mask, cv2.MORPH_OPEN, _KERNEL)
     mask = cv2.morphologyEx(mask, cv2.MORPH_CLOSE, _KERNEL)
+    if cfg.shape == "blur":
+        mask = cv2.morphologyEx(
+            mask, cv2.MORPH_CLOSE, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (7, 7))
+        )
     contours, _ = cv2.findContours(mask, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
     found: list[Detection] = []
     for contour in contours:
         area = cv2.contourArea(contour)
         if area < cfg.min_area_px2:
+            continue
+        if cfg.shape == "blur":
+            # Directional blur distorts circles. Use the filled area for radius and
+            # require a compact, mostly convex component in its own orientation.
+            a, b = cv2.minAreaRect(contour)[1]
+            if min(a, b) < 3 or max(a, b) > 3.25 * min(a, b):
+                continue
+            solidity = area / max(cv2.contourArea(cv2.convexHull(contour)), 1.0)
+            occupancy = area / (a * b)
+            if solidity < 0.62 or occupancy < 0.40:
+                continue
+            m = cv2.moments(contour)
+            found.append(
+                Detection(
+                    m["m10"] / area,
+                    m["m01"] / area,
+                    math.sqrt(area / math.pi),
+                    min(solidity * occupancy, 1.0),
+                )
+            )
             continue
         length = cv2.arcLength(contour, True)
         circularity = 4 * math.pi * area / max(length**2, 1e-9)

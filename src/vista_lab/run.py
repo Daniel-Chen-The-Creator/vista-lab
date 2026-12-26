@@ -84,8 +84,12 @@ def settings(
     tolerance_ms: float = DEFAULT_TOLERANCE_MS,
     filters: FilterConfig | None = None,
 ) -> dict:
+    detector_config = asdict(detector)
+    if detector.shape == "disc":
+        # Retain byte-equivalent 4.0 detector snapshots.
+        del detector_config["shape"]
     return {
-        "detector": asdict(detector),
+        "detector": detector_config,
         "algorithms": ALGORITHMS,
         "filter": asdict(filters or FilterConfig()),
         "tolerance_ms": tolerance_ms,

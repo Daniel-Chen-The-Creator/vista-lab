@@ -1,0 +1,10 @@
+{
+  "shape": "blur",
+  "hue_low": 166,
+  "hue_high": 178,
+  "saturation_min": 60,
+  "value_min": 64,
+  "min_area_px2": 185,
+  "min_circularity": 0.5,
+  "max_speed_px_s": 1450
+}

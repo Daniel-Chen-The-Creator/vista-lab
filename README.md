@@ -8,6 +8,14 @@ How much jitter does smoothing remove, and how much delay does it introduce at a
 
 ![The VISTA Lab workbench at frame 117 of the seed 42 experiment, with the virtual region and a 250 ms forecast.](docs/images/workbench.png)
 
+## Research modes
+
+Install the current source and select **Research modes** in the workbench. See the [step-by-step mode guide](docs/research-modes.md) for data formats, scoring rules, examples and reproducibility.
+
+| Mode | Example command | English report |
+| --- | --- | --- |
+| Video annotation and evaluation | `python -m vista_lab review --example` | [Motion blur on two real recordings](output/pdf/VISTA-Lab-Video-Evaluation.pdf) |
+
 ## Start in a browser
 
 For a demonstration with no installation, download [VISTA-Lab-Replay.html](examples/VISTA-Lab-Replay.html) and open the saved file in a browser. The file contains the synthetic frames, estimator data and a five-finger simulation fixture. It supports seeking, comparisons and a trajectory CSV download. Use the Python workbench below to record new experiments, import data and export PDF reports.

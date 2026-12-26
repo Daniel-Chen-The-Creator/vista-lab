@@ -1,0 +1,309 @@
+{
+  "manifest": "https://data.votchallenge.net/vot2016/main/description.json",
+  "profiles": {
+    "Default": {
+      "hue_low": 4,
+      "hue_high": 26,
+      "saturation_min": 125,
+      "value_min": 75,
+      "min_area_px2": 165.0,
+      "min_circularity": 0.7,
+      "max_speed_px_s": 800.0,
+      "gate_margin_px": 18.0,
+      "coast_ms": 350.0,
+      "shape": "disc",
+      "association": "trend"
+    },
+    "Disc": {
+      "hue_low": 166,
+      "hue_high": 178,
+      "saturation_min": 60,
+      "value_min": 64,
+      "min_area_px2": 185,
+      "min_circularity": 0.5,
+      "max_speed_px_s": 1450,
+      "gate_margin_px": 18.0,
+      "coast_ms": 350.0,
+      "shape": "disc",
+      "association": "trend"
+    },
+    "Blur": {
+      "hue_low": 166,
+      "hue_high": 178,
+      "saturation_min": 60,
+      "value_min": 64,
+      "min_area_px2": 185,
+      "min_circularity": 0.5,
+      "max_speed_px_s": 1450,
+      "gate_margin_px": 18.0,
+      "coast_ms": 350.0,
+      "shape": "blur",
+      "association": "trend"
+    }
+  },
+  "threshold_px": 5,
+  "sequences": {
+    "ball1": {
+      "scores": {
+        "Default": {
+          "frames": 105,
+          "visible": 105,
+          "hidden": 0,
+          "unlabelled": 0,
+          "common": 0,
+          "raw_misses": 105,
+          "hidden_detections": 0,
+          "methods": [
+            {
+              "method": "Raw",
+              "compared": 0,
+              "visible": 105,
+              "coverage": 0.0,
+              "in_tolerance": 0.0,
+              "rmse_px": null,
+              "p95_px": null,
+              "paired_rmse_px": null
+            },
+            {
+              "method": "EMA",
+              "compared": 0,
+              "visible": 105,
+              "coverage": 0.0,
+              "in_tolerance": 0.0,
+              "rmse_px": null,
+              "p95_px": null,
+              "paired_rmse_px": null
+            },
+            {
+              "method": "Kalman",
+              "compared": 0,
+              "visible": 105,
+              "coverage": 0.0,
+              "in_tolerance": 0.0,
+              "rmse_px": null,
+              "p95_px": null,
+              "paired_rmse_px": null
+            }
+          ]
+        },
+        "Disc": {
+          "frames": 105,
+          "visible": 105,
+          "hidden": 0,
+          "unlabelled": 0,
+          "common": 10,
+          "raw_misses": 95,
+          "hidden_detections": 0,
+          "methods": [
+            {
+              "method": "Raw",
+              "compared": 10,
+              "visible": 105,
+              "coverage": 0.09523809523809523,
+              "in_tolerance": 0.08571428571428572,
+              "rmse_px": 3.078497749318225,
+              "p95_px": 4.562170949493397,
+              "paired_rmse_px": 3.078497749318225
+            },
+            {
+              "method": "EMA",
+              "compared": 58,
+              "visible": 105,
+              "coverage": 0.5523809523809524,
+              "in_tolerance": 0.047619047619047616,
+              "rmse_px": 57.96579958167027,
+              "p95_px": 129.43666863329108,
+              "paired_rmse_px": 10.116720994228812
+            },
+            {
+              "method": "Kalman",
+              "compared": 58,
+              "visible": 105,
+              "coverage": 0.5523809523809524,
+              "in_tolerance": 0.08571428571428572,
+              "rmse_px": 67.25144391645235,
+              "p95_px": 144.2172513429628,
+              "paired_rmse_px": 3.584557201661283
+            }
+          ]
+        },
+        "Blur": {
+          "frames": 105,
+          "visible": 105,
+          "hidden": 0,
+          "unlabelled": 0,
+          "common": 102,
+          "raw_misses": 3,
+          "hidden_detections": 0,
+          "methods": [
+            {
+              "method": "Raw",
+              "compared": 102,
+              "visible": 105,
+              "coverage": 0.9714285714285714,
+              "in_tolerance": 0.7523809523809524,
+              "rmse_px": 5.176977872808769,
+              "p95_px": 10.480174983685286,
+              "paired_rmse_px": 5.176977872808769
+            },
+            {
+              "method": "EMA",
+              "compared": 105,
+              "visible": 105,
+              "coverage": 1.0,
+              "in_tolerance": 0.05714285714285714,
+              "rmse_px": 23.051849174751187,
+              "p95_px": 39.48412767144748,
+              "paired_rmse_px": 23.16056483241647
+            },
+            {
+              "method": "Kalman",
+              "compared": 105,
+              "visible": 105,
+              "coverage": 1.0,
+              "in_tolerance": 0.1523809523809524,
+              "rmse_px": 15.200781263927189,
+              "p95_px": 25.746909102328992,
+              "paired_rmse_px": 13.696947906244953
+            }
+          ]
+        }
+      },
+      "frames_sha1": "ffeb2dcff07fdd74f99a283034f3bb1867ec05e3",
+      "labels_sha1": "322641469e4b0af64a21edcf07568c0ab4fbd235",
+      "fps": 30,
+      "frames": 105
+    },
+    "ball2": {
+      "scores": {
+        "Default": {
+          "frames": 41,
+          "visible": 41,
+          "hidden": 0,
+          "unlabelled": 0,
+          "common": 3,
+          "raw_misses": 38,
+          "hidden_detections": 0,
+          "methods": [
+            {
+              "method": "Raw",
+              "compared": 3,
+              "visible": 41,
+              "coverage": 0.07317073170731707,
+              "in_tolerance": 0.0,
+              "rmse_px": 469.5054738714273,
+              "p95_px": 677.82231661569,
+              "paired_rmse_px": 469.5054738714273
+            },
+            {
+              "method": "EMA",
+              "compared": 23,
+              "visible": 41,
+              "coverage": 0.5609756097560976,
+              "in_tolerance": 0.0,
+              "rmse_px": 519.774755624281,
+              "p95_px": 703.9974746630709,
+              "paired_rmse_px": 469.5054738714273
+            },
+            {
+              "method": "Kalman",
+              "compared": 23,
+              "visible": 41,
+              "coverage": 0.5609756097560976,
+              "in_tolerance": 0.0,
+              "rmse_px": 519.774755624281,
+              "p95_px": 703.9974746630709,
+              "paired_rmse_px": 469.5054738714273
+            }
+          ]
+        },
+        "Disc": {
+          "frames": 41,
+          "visible": 41,
+          "hidden": 0,
+          "unlabelled": 0,
+          "common": 0,
+          "raw_misses": 41,
+          "hidden_detections": 0,
+          "methods": [
+            {
+              "method": "Raw",
+              "compared": 0,
+              "visible": 41,
+              "coverage": 0.0,
+              "in_tolerance": 0.0,
+              "rmse_px": null,
+              "p95_px": null,
+              "paired_rmse_px": null
+            },
+            {
+              "method": "EMA",
+              "compared": 0,
+              "visible": 41,
+              "coverage": 0.0,
+              "in_tolerance": 0.0,
+              "rmse_px": null,
+              "p95_px": null,
+              "paired_rmse_px": null
+            },
+            {
+              "method": "Kalman",
+              "compared": 0,
+              "visible": 41,
+              "coverage": 0.0,
+              "in_tolerance": 0.0,
+              "rmse_px": null,
+              "p95_px": null,
+              "paired_rmse_px": null
+            }
+          ]
+        },
+        "Blur": {
+          "frames": 41,
+          "visible": 41,
+          "hidden": 0,
+          "unlabelled": 0,
+          "common": 0,
+          "raw_misses": 41,
+          "hidden_detections": 0,
+          "methods": [
+            {
+              "method": "Raw",
+              "compared": 0,
+              "visible": 41,
+              "coverage": 0.0,
+              "in_tolerance": 0.0,
+              "rmse_px": null,
+              "p95_px": null,
+              "paired_rmse_px": null
+            },
+            {
+              "method": "EMA",
+              "compared": 0,
+              "visible": 41,
+              "coverage": 0.0,
+              "in_tolerance": 0.0,
+              "rmse_px": null,
+              "p95_px": null,
+              "paired_rmse_px": null
+            },
+            {
+              "method": "Kalman",
+              "compared": 0,
+              "visible": 41,
+              "coverage": 0.0,
+              "in_tolerance": 0.0,
+              "rmse_px": null,
+              "p95_px": null,
+              "paired_rmse_px": null
+            }
+          ]
+        }
+      },
+      "frames_sha1": "cff31b9a8a058c4cc3c0d6fa6602c7a13ca7749c",
+      "labels_sha1": "6e1055cd037842cc495c4b38369f6209e2b61d83",
+      "fps": 30,
+      "frames": 41
+    }
+  }
+}

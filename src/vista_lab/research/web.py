@@ -1,0 +1,144 @@
+"""Local research studio routes. Only application-generated IDs name saved studies."""
+
+from __future__ import annotations
+
+import json
+import re
+from pathlib import Path
+from tempfile import TemporaryDirectory
+
+from ..exports import zip_export
+from ..model import DetectionConfig
+from ..replay import WEB
+from ..run import video_run
+from .core import history, manifest
+from .media import MAX_BYTES, Preview
+from .review import as_rows, csv_labels, demo_clip, draft, evaluate, read_rows
+
+
+def studio_page():
+    template = (WEB / "studio.html").read_text(encoding="utf-8")
+
+    def joined(names):
+        return "\n".join((WEB / n).read_text(encoding="utf-8") for n in names)
+
+    return (
+        template.replace("<!--MARK-->", joined(["mark.svg"]))
+        .replace("/*STYLE*/", joined(["style.css", "studio.css"]))
+        .replace("/*SCRIPT*/", joined(["studio.js", "studio-review.js"]))
+    ).encode()
+
+
+def saved(api, study):
+    directory = study.save(api.server.database.parent)
+    return api.json({**manifest(directory), "detail": study.detail})
+
+
+def result_file(api, folder, name):
+    if not (folder / "study.json").is_file() or folder.is_symlink():
+        raise ValueError("Unknown research study")
+    if name == "bundle.zip":
+        with TemporaryDirectory(dir=folder.parent) as temp:
+            content = zip_export(folder, Path(temp) / name).read_bytes()
+    else:
+        path = folder / name
+        if not path.is_file() or path.is_symlink():
+            raise ValueError("Unavailable result file")
+        content = path.read_bytes()
+    mime = {
+        ".zip": "application/zip",
+        ".csv": "text/csv",
+        ".pdf": "application/pdf",
+        ".json": "application/json",
+    }
+    return api.respond(content, mime[Path(name).suffix], name=f"vista-{folder.name[:8]}-{name}")
+
+
+def get(api, path):
+    home = api.server.database.parent
+    if path == "/api/studio/history":
+        return api.json(history(home))
+    frame = re.fullmatch(r"/api/studio/frame/([0-9a-f]{32})/(\d{1,5})", path)
+    if frame:
+        return api.respond(api.server.memory.frame(frame[1], int(frame[2])), "image/jpeg")
+    request = re.fullmatch(
+        r"/api/studio/study/([0-9a-f]{32})/(bundle\.zip|report\.pdf|study\.json|[a-z_]+\.csv)", path
+    )
+    if request:
+        return result_file(api, home / "research" / request[1], request[2])
+    raise ValueError("Unknown research resource")
+
+
+def upload(api, path):
+    if api.headers.get("Content-Type", "").split(";")[0] != "application/octet-stream":
+        raise ValueError("Choose a binary video file")
+    path.write_bytes(api.read_body(MAX_BYTES))
+    cfg = json.loads(api.headers.get("X-Settings", "{}"))
+    if not isinstance(cfg, dict):
+        raise ValueError("Invalid input settings")
+    return cfg
+
+
+def open_video(api, store, example):
+    preview = Preview()
+    with TemporaryDirectory(dir=store.path.parent) as d:
+        path = Path(d) / ("practice.avi" if example else "source.video")
+        config = api.read_json() if example else upload(api, path)
+        sample = demo_clip(path) if example else {}
+        rid = video_run(
+            store,
+            path,
+            detector=DetectionConfig(**config.get("detector", {})),
+            preview=lambda im, _: preview.append(im),
+        )
+    api.server.memory.put(rid, preview)
+    exp = store.load(rid)
+    if example:
+        api.server.practice_id = exp.meta["input_id"]
+    return api.json(
+        dict(
+            run_id=rid,
+            width=exp.meta["width"],
+            height=exp.meta["height"],
+            frames=[
+                dict(t=s.observation.stamp.t_ms, x=s.estimates["raw"].x, y=s.estimates["raw"].y)
+                for s in exp.samples
+            ],
+            draft=draft(store, exp.meta),
+            practice=as_rows(sample),
+        )
+    )
+
+
+def review_route(api, store, action):
+    if action in ("open", "example"):
+        return open_video(api, store, action == "example")
+    obj = api.read_json(3 * 1024 * 1024)
+    info = store.info(obj["run_id"])
+    if info["source"] != "video" or info["status"] != "complete":
+        raise ValueError("Open a complete recording.")
+    if action == "draft":
+        return api.json(draft(store, info, obj))
+    if action == "parse":
+        return api.json(
+            as_rows(csv_labels(obj["csv"], info["width"], info["height"], info["frame_count"]))
+        )
+    if action == "score":
+        exp = store.load(info["run_id"])
+        study = evaluate(
+            exp,
+            read_rows(obj["rows"], info),
+            obj.get("threshold", 5.0),
+            source="Synthetic practice video"
+            if api.server.practice_id == info["input_id"]
+            else "Local video",
+        )
+        study.detail["errors"] = study.tables["errors"]
+        return saved(api, study)
+    raise ValueError("Unknown review action")
+
+
+def post(api, store, path):
+    if path.startswith("/api/studio/review/"):
+        return review_route(api, store, path.rsplit("/", 1)[1])
+    raise ValueError("Unknown research mode")

@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light"><title>VISTA Lab · Research modes</title>
+<link rel="icon" href="data:,"><style>/*STYLE*/</style>
+</head>
+<body>
+<header><div class="bar">
+<a href="/" class="brand" aria-label="Back to workbench"><!--MARK--><strong>VISTA Lab</strong></a>
+<nav id="modes" aria-label="Research modes"></nav>
+<button id="historyOpen" class="round">Study files</button>
+</div></header>
+<main id="studio">
+<div class="modeHeading">
+<div><a class="return" href="/">‹ Workbench</a><h1 id="modeTitle"></h1><p id="desc"></p></div>
+</div>
+<div id="alert" role="alert" hidden></div>
+<div id="views"></div>
+</main>
+<dialog id="archive">
+<div class="headRow"><h2>Saved studies</h2><button id="historyClose" class="round">Close</button></div>
+<p>Each analysis has a separate folder under results/research. Files contain measurements and settings. Original images remain on this computer.</p>
+<div id="fileList"></div>
+</dialog>
+<div id="busy" hidden><span id="operation" role="status">Processing</span></div>
+<script>/*SCRIPT*/</script>
+</body>
+</html>

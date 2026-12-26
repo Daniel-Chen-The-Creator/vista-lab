@@ -107,6 +107,9 @@ def parser() -> argparse.ArgumentParser:
     ui = sub.add_parser("ui", help="Start a local web interface")
     ui.add_argument("--port", type=int, default=8765)
     ui.add_argument("--no-browser", action="store_true")
+    from .research.commands import register
+
+    register(sub)
     return p
 
 
@@ -190,6 +193,10 @@ def execute(args: argparse.Namespace) -> int:
     cv2.setNumThreads(1)
     home = args.home.expanduser()
     db = home / "vista.sqlite3"
+    from .research import commands
+
+    if args.task in commands.MODES:
+        return commands.execute(args, home)
     if args.task == "validate-events":
         from .hand.validation import validate_file
 
