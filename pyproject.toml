@@ -27,7 +27,7 @@ vista-lab = "vista_lab.cli:main"
 where = ["src"]
 
 [tool.setuptools.package-data]
-vista_lab = ["web/*", "hand/data/*.csv", "hand/*.json"]
+vista_lab = ["fonts/*", "web/*", "hand/data/*.csv", "hand/*.json"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

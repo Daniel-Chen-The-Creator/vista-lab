@@ -1,0 +1,16 @@
+{
+  "source": "synthetic",
+  "sequence": {
+    "scene": "clean",
+    "seed": 42,
+    "frames": 150,
+    "fps": 30.0,
+    "width": 640,
+    "height": 480,
+    "radius": 15
+  },
+  "detected": 150,
+  "coverage": 1.0,
+  "rmse_px": 0.4073486048902575,
+  "passed": true
+}

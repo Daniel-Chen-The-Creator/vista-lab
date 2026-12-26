@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" fill="none" role="img" aria-label="VISTA Lab">
+  <rect x="0" y="0" width="48" height="48" rx="13" fill="#000"/>
+  <path d="M12 19V12H19M29 12H36V19M36 29V36H29M19 36H12V29" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="24" cy="24" r="6.3" fill="#B7DFFF"/>
+</svg>

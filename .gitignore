@@ -17,9 +17,10 @@ htmlcov/
 *.webm
 *.m4v
 *.zip
-data/
+/data/
 runs/
 dist/
 build/
 tmp/
-results/
+/results/*
+!/results/README.md

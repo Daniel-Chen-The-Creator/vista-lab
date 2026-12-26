@@ -17,3 +17,10 @@
 - Next: transactional SQLite, replay workbench, exports and recomputable scores.
 
 **Repository checkpoint.** The user created an empty public vista-lab repository and explicitly requested public updates. Verified main is empty and push access is available. Use a GitHub noreply address and label the AI-assisted commits. Added cli.py and __main__.py, reran the tests and exercised `python -m vista_lab demo --headless --seed 42`.
+
+## Public research plan · priority publication
+
+- Confirmed the V1 local and remote commits match. The user requested publication of the project directories and English research plan before work resumes on V2.
+- Added configs/benchmark.json, examples/{annotations.csv,clean-regression.json}, src/vista_lab/{publication.py,fonts,hand/data,web/mark.svg}, scripts/{verify_clean,generate_fixture,build_plan}.py, docs/{architecture,hardware-roadmap}.md and output/pdf/VISTA-Lab-Research-Plan.pdf.
+- Ran `python scripts/verify_clean.py`, `python scripts/generate_fixture.py`, `python scripts/build_plan.py`, `pdfinfo`, `pdffonts`, `pdftotext -layout`, `pdftoppm -scale-to 820 -png`, `ruff check src scripts tests` and `python -m pytest -q`. Review of the first render caught substituted glyphs with irregular spacing. Embedded licensed fonts and inspected all nine newly rendered pages. Synthetic hand fixture has 20 summary rows and 3,000 samples.
+- The plan states hypotheses and the measurement protocol. Only the initial clean regression is presented as an observed vision result. Next: V2.
