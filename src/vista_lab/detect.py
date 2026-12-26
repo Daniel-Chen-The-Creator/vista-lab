@@ -1,0 +1,105 @@
+"""Causal single-colour disc detector with a size and displacement gate."""
+
+from __future__ import annotations
+
+import math
+from dataclasses import replace
+from time import perf_counter
+
+import cv2
+import numpy as np
+
+from .model import Detection, DetectionConfig, Image, Observation, Stamp
+
+_KERNEL = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (3, 3))
+
+
+def candidates(image: Image, cfg: DetectionConfig) -> list[Detection]:
+    if image is None or not image.size:
+        return []
+    if image.ndim != 3 or image.shape[2] != 3 or image.dtype != np.uint8:
+        raise ValueError("Expected a uint8 BGR image")
+    hsv = cv2.cvtColor(image, cv2.COLOR_BGR2HSV)
+
+    def segment(lo: int, hi: int) -> Image:
+        return cv2.inRange(hsv, (lo, cfg.saturation_min, cfg.value_min), (hi, 255, 255))
+
+    if cfg.hue_low <= cfg.hue_high:
+        mask = segment(cfg.hue_low, cfg.hue_high)
+    else:  # A red band can straddle OpenCV's hue wrap at 179 -> 0.
+        mask = cv2.bitwise_or(segment(0, cfg.hue_high), segment(cfg.hue_low, 179))
+    mask = cv2.morphologyEx(mask, cv2.MORPH_OPEN, _KERNEL)
+    mask = cv2.morphologyEx(mask, cv2.MORPH_CLOSE, _KERNEL)
+    contours, _ = cv2.findContours(mask, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
+    found: list[Detection] = []
+    for contour in contours:
+        area = cv2.contourArea(contour)
+        if area < cfg.min_area_px2:
+            continue
+        length = cv2.arcLength(contour, True)
+        circularity = 4 * math.pi * area / max(length**2, 1e-9)
+        if circularity < 0.50:
+            continue
+        moments = cv2.moments(contour)
+        _, radius = cv2.minEnclosingCircle(contour)
+        fill = min(1.0, area / (math.pi * radius**2))
+        x, y = moments["m10"] / area, moments["m01"] / area
+        if fill < 0.72 or circularity < cfg.min_circularity:
+            # A tiny touching speck can enlarge the enclosing circle. Recover the
+            # round core only if it explains the area and the contour after opening.
+            left, top, w, h = cv2.boundingRect(contour)
+            roi = np.zeros((h + 2, w + 2), np.uint8)
+            cv2.drawContours(roi, [contour], 0, 255, -1, offset=(1 - left, 1 - top))
+            _, radius, _, loc = cv2.minMaxLoc(cv2.distanceTransform(roi, cv2.DIST_L2, 5))
+            if not 0.90 <= math.pi * radius**2 / area <= 1.16:
+                continue
+            x, y = loc[0] + left - 1, loc[1] + top - 1
+            distances = np.linalg.norm(contour[:, 0, :] - [x, y], axis=1)
+            support = float(np.mean(np.abs(distances - radius) <= max(1.5, 0.10 * radius)))
+            if support < cfg.min_circularity:
+                continue
+            circularity = support
+        found.append(Detection(x, y, radius, min(1.0, circularity * fill)))
+    return found
+
+
+class Detector:
+    def __init__(self, config: DetectionConfig | None = None):
+        self.config = config or DetectionConfig()
+        self.reset()
+
+    def reset(self) -> None:
+        self.last: Detection | None = None
+        self.last_ms: float | None = None
+        self.missed = False
+
+    def update(self, image: Image, stamp: Stamp) -> Observation:
+        start = perf_counter()
+        found = candidates(image, self.config)
+        age_ms = stamp.t_ms - self.last_ms if self.last_ms is not None else math.inf
+        age = age_ms / 1000.0
+        recent = self.last is not None and 0 < age_ms <= self.config.coast_ms
+        choices = []
+        for d in found:
+            if recent and self.last is not None:
+                dx, dy = d.x - self.last.x, d.y - self.last.y
+                gate = self.config.max_speed_px_s * age + self.config.gate_margin_px
+                if math.hypot(dx, dy) > gate or not 0.64 <= d.radius / self.last.radius <= 1.55:
+                    continue
+                distance = math.hypot(
+                    dx - (self.last.vx or 0) * age, dy - (self.last.vy or 0) * age
+                )
+                score = d.quality * math.exp(-distance / gate)
+                d = replace(d, quality=score, vx=dx / age, vy=dy / age)
+            else:
+                score = d.quality * d.radius
+            choices.append((score, d))
+        if choices:
+            hit = max(choices, key=lambda z: z[0])[1]
+            state = "reacquired" if self.last and (self.missed or not recent) else "observed"
+            self.last, self.last_ms, self.missed = hit, stamp.t_ms, False
+        else:
+            self.missed = True
+            hit = None
+            state = "missing" if recent else "lost"
+        return Observation(stamp, state, hit, (perf_counter() - start) * 1000.0)
