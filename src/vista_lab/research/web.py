@@ -44,6 +44,8 @@ def studio_page():
                     "studio-multi.js",
                     "studio-sync.js",
                     "studio-tune.js",
+                    "studio-orbit.js",
+                    "studio-depth.js",
                 ]
             ),
         )
@@ -71,6 +73,8 @@ def result_file(api, folder, name):
         ".csv": "text/csv",
         ".pdf": "application/pdf",
         ".json": "application/json",
+        ".npz": "application/octet-stream",
+        ".ply": "application/octet-stream",
     }
     return api.respond(content, mime[Path(name).suffix], name=f"vista-{folder.name[:8]}-{name}")
 
@@ -83,7 +87,7 @@ def get(api, path):
     if frame:
         return api.respond(api.server.memory.frame(frame[1], int(frame[2])), "image/jpeg")
     request = re.fullmatch(
-        r"/api/studio/study/([0-9a-f]{32})/(bundle\.zip|report\.pdf|(?:study|preset|detector|filters)\.json|[a-z_]+\.csv)",
+        r"/api/studio/study/([0-9a-f]{32})/(bundle\.zip|report\.pdf|(?:study|preset|detector|filters|rig)\.json|depth\.npz|cloud\.ply|[a-z_]+\.csv)",
         path,
     )
     if request:
@@ -285,4 +289,8 @@ def post(api, store, path):
         return sync_route(api, store, path.rsplit("/", 1)[1])
     if path.startswith("/api/studio/tune/"):
         return tune_route(api, store, path.rsplit("/", 1)[1])
+    if path.startswith("/api/studio/depth/"):
+        from .stereo_web import stereo_route
+
+        return stereo_route(api, store, path.rsplit("/", 1)[1])
     raise ValueError("Unknown research mode")

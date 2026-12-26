@@ -28,6 +28,8 @@ def test_pdf_identity_and_palette():
         "Synchronized-Replay": 2,
         "Parameter-Search": 2,
         "Transfer-Check": 2,
+        "Stereo-Tracking": 2,
+        "Stereo-Validation": 2,
         "Tracking-Study": 9,
         "Association-Study": 2,
         "Calibration-Target": 1,

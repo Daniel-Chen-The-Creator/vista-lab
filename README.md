@@ -4,13 +4,13 @@
 
 [Installation & Run Guide (PDF)](output/pdf/VISTA-Lab-Installation-and-Run-Guide.pdf) · [Research plan](output/pdf/VISTA-Lab-Research-Plan.pdf) · [Research collection](output/pdf/VISTA-Lab-Research-Collection.pdf) · [Download the offline replay](https://github.com/Daniel-Chen-The-Creator/vista-lab/raw/refs/heads/main/examples/VISTA-Lab-Replay.html) · [中文快速上手](docs/quickstart-zh.md)
 
-How much jitter does smoothing remove, and how much delay does it introduce at a turn? VISTA Lab follows one distinctly coloured disc from image pixels, compares three causal estimators on identical detections and records a simulated grasp intent. The workbench runs locally with no camera, GPU, simulator or internet connection required after installation.
+VISTA Lab tracks coloured markers, scores labelled recordings, compares motion estimators, aligns visual data with simulated hand traces and reconstructs depth from calibrated stereo pairs. The workbench runs locally with no camera, GPU, simulator or internet connection required after installation.
 
 ![The VISTA Lab workbench at frame 117 of the seed 42 experiment, with the virtual region and a 250 ms forecast.](docs/images/workbench.png)
 
 ## Research modes
 
-Install the current source and select **Research modes** in the workbench. See the [step-by-step mode guide](docs/research-modes.md) for data formats, scoring rules, examples and reproducibility.
+Install the current `main` branch and select **Research modes** in the workbench. The archived 4.0.0 installation guide predates these five modes. See the [step-by-step mode guide](docs/research-modes.md) for data formats, scoring rules, examples and reproducibility.
 
 | Mode | Example command | English report |
 | --- | --- | --- |
@@ -18,6 +18,9 @@ Install the current source and select **Research modes** in the workbench. See t
 | Multi-target tracking | `python -m vista_lab multi --example` | [Identity at a crossing](output/pdf/VISTA-Lab-Multi-Target.pdf) |
 | Synchronized replay | `python -m vista_lab sync --example` | [Visual and simulation clocks](output/pdf/VISTA-Lab-Synchronized-Replay.pdf) |
 | Automatic parameter search | `python -m vista_lab tune --example` | [Held-out comparison](output/pdf/VISTA-Lab-Parameter-Search.pdf) |
+| Stereo depth and 3D tracking | `python -m vista_lab depth --example` | [Stereo reconstruction](output/pdf/VISTA-Lab-Stereo-Tracking.pdf) |
+
+Additional checks cover [parameter transfer across videos](output/pdf/VISTA-Lab-Transfer-Check.pdf) and [stereo depth on a real scene](output/pdf/VISTA-Lab-Stereo-Validation.pdf).
 
 ## Start in a browser
 

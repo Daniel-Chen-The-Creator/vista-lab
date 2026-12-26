@@ -110,3 +110,22 @@ python scripts/build_transfer_check.py
 ```
 
 Read the [parameter study](../output/pdf/VISTA-Lab-Parameter-Search.pdf), [transfer check](../output/pdf/VISTA-Lab-Transfer-Check.pdf) and [full ranking](../examples/research/tune/ranking.csv). In the synthetic comparison, three small stationary targets account for 71.9% of the total reduction. The 74.7% relative reduction in clipped loss is specific to these conditions. In a separate exploratory VOT2016 analysis, the two configurations both reach the 25 px cap on ball2. After obtaining the archives as described in section 1, reproduce the transfer metrics with `python scripts/build_transfer_check.py --source /path/to/vot2016`. The colour profiles in that search were learned from ball1 and differ from the manually specified field-study profile.
+
+## 5. Stereo 3D
+
+1. Select **Stereo 3D** and **Moving marker**. Drag the 3D path or use the arrow keys. Jump to a rejection to inspect its two views. Five right observations are missing and three fail the row check. The remaining 113 of 121 observations enter the depth error calculation.
+2. In **Measure a corresponding point**, click the same feature in each image or enter original pixel coordinates. Add an independent known depth in millimetres if available. Press **Measure** to save a separate study. **Textured planes** provides a dense example. Click its map to inspect a pixel. Black areas have no accepted match.
+3. Select **Use local data** and choose rectified images, aligned videos or a CSV. Supply the left view first. **Load rig JSON** accepts the [example schema](../configs/stereo-example.json). Replace the values with the rectified projection parameters and measured baseline for your cameras. Confirm the geometry and press **Reconstruct local data**. Raw camera calibration and image rectification are external prerequisites.
+4. Image pairs must match the calibrated size. Video pairs must also have equal frame counts and corresponding timestamps. The default 5 ms skew limit checks file timestamps only. The sparse detector expects a unique marker. A CSV needs increasing `frame_index,left_x_px,left_y_px,right_x_px,right_y_px` with optional `time_ms` and `reference_z_mm`. Coordinates start at the upper left.
+5. The left camera defines the origin. X increases right, Y down and Z forward. Corrected disparity adds the right minus left principal column to the left minus right pixel column. Z equals horizontal focal length in pixels times baseline in mm divided by corrected disparity. The centre noise estimate omits calibration error. Rejected rows have no depth.
+6. Dense matching supports one rectified image pair. Use a search span divisible by 16 in matching-grid pixels. Half and quarter grids expand back to the original image size. The NPZ archive contains `disparity_px`, `z_mm` and `valid`. Unmatched values are undefined. PLY and CSV contain at most 14,000 sampled points.
+
+```sh
+python -m vista_lab depth --example
+python -m vista_lab depth --texture
+python -m vista_lab depth --images left.png right.png --rig rig.json --dense
+python -m vista_lab depth --videos left.avi right.avi --rig rig.json
+python -m vista_lab depth --points centres.csv --rig rig.json
+```
+
+Read the [marker study](../output/pdf/VISTA-Lab-Stereo-Tracking.pdf) and [real scene validation](../output/pdf/VISTA-Lab-Stereo-Validation.pdf). To replicate the real comparison, obtain `im0.png`, `im1.png`, `disp0.pfm` and `calib.txt` from [Middlebury 2014 Adirondack](https://vision.middlebury.edu/stereo/data/scenes2014/datasets/Adirondack-perfect/) and run `python scripts/build_stereo_check.py --source /path/to/Adirondack-perfect`. The [archived results](../examples/research/depth/adirondack.json) include file digests, reference coverage and errors on the shared pixel set.

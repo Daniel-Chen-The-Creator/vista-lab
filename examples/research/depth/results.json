@@ -1,0 +1,56 @@
+{
+  "configuration": {
+    "detector": {
+      "association": "trend",
+      "coast_ms": 350.0,
+      "gate_margin_px": 18.0,
+      "hue_high": 26,
+      "hue_low": 4,
+      "max_speed_px_s": 800.0,
+      "min_area_px2": 165.0,
+      "min_circularity": 0.7,
+      "saturation_min": 125,
+      "shape": "disc",
+      "value_min": 75
+    },
+    "gates": {
+      "centre_sd_px": 0.5,
+      "epipolar_px": 1.5,
+      "max_skew_ms": 5.0,
+      "min_disparity_px": 1.0
+    },
+    "input_ids": [
+      "stereo-path-v1"
+    ],
+    "method": "sparse",
+    "rig": {
+      "baseline_mm": 75.0,
+      "cx_left_px": 319.5,
+      "cx_right_px": 319.5,
+      "cy_px": 179.5,
+      "fx_px": 600.0,
+      "fy_px": 600.0,
+      "height": 360,
+      "rectified": true,
+      "width": 640
+    },
+    "source": "Synthetic marker sequence"
+  },
+  "summary": {
+    "bias_z_mm": -0.013222776910605822,
+    "compared": 113,
+    "coverage": 0.9338842975206612,
+    "mean_sd_z_mm": 20.134999563869396,
+    "median_z_mm": 1097.560975609756,
+    "p95_abs_z_mm": 29.39863961108512,
+    "rmse_xyz_mm": 14.786016869061815,
+    "rmse_z_mm": 14.671704149613833,
+    "statuses": {
+      "missing_right": 5,
+      "valid": 113,
+      "vertical_error": 3
+    },
+    "total": 121,
+    "valid": 113
+  }
+}

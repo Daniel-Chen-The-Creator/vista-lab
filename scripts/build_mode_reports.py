@@ -15,6 +15,7 @@ REPORTS = {
     "multi": ("Multi-Target", ["scores", "identities"]),
     "sync": ("Synchronized-Replay", ["contacts", "fingers"]),
     "tune": ("Parameter-Search", ["ranking", "heldout", "profiles"]),
+    "depth": ("Stereo-Tracking", ["counts", "positions"]),
 }
 
 

@@ -106,7 +106,7 @@ python -m vista_lab analyze --video clip.mov --calibration results/desk.json --s
 
 1. 在自己的 Mac 上完成安装、断网演示和导出，并记录系统与 Python 版本。
 2. 亲自复算静止抖动、急转弯滞后与至少一个失败片段。明确区分处理耗时和源时间上的响应滞后。
-3. 如需声称真实精度，请另采集获得授权的视频并独立标注，实测标定板和检查点。公开的数值均来自合成实验。
+3. 如需声称真实精度，请另采集获得授权的视频并独立标注，实测标定板和检查点。基础实验使用合成数据。扩展研究另有 VOT2016 视频与 Middlebury 双目图像的独立结果。
 4. 按课程规定说明 AI 在代码、文档和测试中的协助。只陈述自己实际完成并能独立说明的工作。V5 仅为未来设计，本轮没有驱动实体硬件。
 ## 研究模式
 
@@ -116,3 +116,4 @@ python -m vista_lab analyze --video clip.mov --calibration results/desk.json --s
 2. **Multi-target** 打开多个同色标记物的视频，选择编号、拖动时间条或点击 **Next interruption**。实线表示测量值，虚线表示预测值。在 **Scoring with labels** 导入含 `target_id` 的 CSV 后点击 **Run again**，即可计算 IDF1 和换号次数。
 3. **Sync replay** 把视频、仿真指令和 ADC 读数放在同一条时间轴上。默认将视频第 99 帧映射到仿真周期起点。点击 **Change sources or mapping** 可导入 HandSim ZIP、选择模式与周期，调整时间锚点、速率和误差容限。这里的同步关系由使用者设定，无法测量真实硬件延迟。
 4. **Auto-tune** 在开发视频上选参数，再用独立视频对比原配置。选择 **Two local videos** 可导入两段视频及各自的标注 CSV。**Preset JSON** 保存参数，**Apply to a new demo** 和 **Analyze another video** 用该配置创建新实验。覆盖率和误差应一起看。详见[调参实验](../output/pdf/VISTA-Lab-Parameter-Search.pdf)和[跨场景检验](../output/pdf/VISTA-Lab-Transfer-Check.pdf)。
+5. **Stereo 3D** 可在 **Moving marker** 查看三维轨迹，在 **Textured planes** 点选稠密深度图。**Use local data** 支持已校正的双目图像、同步视频或对应点 CSV。导入实际标定参数，确认左右次序和分辨率，再点击 **Reconstruct local data**。示例参数只适用于示例。详见[双目操作说明](research-modes.md#5-stereo-3d)。

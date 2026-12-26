@@ -17,6 +17,7 @@ from .core import MODES, Study
 from .multi import TrackConfig, run_multi
 from .preset import Preset
 from .review import demo_clip, evaluate
+from .stereo_cli import compute_depth, stereo_command
 from .sync import Clock, synchronize
 from .tune import Search, run_search
 from .tune_inputs import Recording
@@ -79,6 +80,8 @@ def register(sub):
     tune.add_argument("--seed", type=int, default=4100)
     tune.add_argument("--miss-px", type=float, default=25.0)
     tune.add_argument("--kalman-weight", type=float, default=0.75)
+
+    stereo_command(sub)
 
 
 def detector(path: Path | None):
@@ -150,6 +153,8 @@ def compute(args: argparse.Namespace, store: Store) -> Study:
             return [Recording("video", video=video, labels=labels) for video, labels in pairs]
 
         return run_search(params, development=inputs(args.development), held=inputs(args.held_out))
+    if args.task == "depth":
+        return compute_depth(args, detector(args.detector))
     raise ValueError("Unknown research mode")
 
 

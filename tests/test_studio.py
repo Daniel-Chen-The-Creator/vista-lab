@@ -216,3 +216,33 @@ def test_tuning_ui(studio, tmp_path):
     responsive(page)
     page.locator("#tuneRun a").click()
     expect(page.locator("#runs")).to_have_value(rid)
+
+
+@pytest.mark.browser
+def test_depth_interface(studio):
+    from playwright.sync_api import expect
+
+    page, url = studio
+    page.goto(url + "depth")
+    ready(page)
+    expect(page.locator("#dpStatus")).to_have_text("valid")
+    page.locator("#dpTable button").first.click()
+    expect(page.locator("#dpStatus")).to_have_text("missing right")
+    page.click("#dpMeasure summary")
+    for name, value in zip(
+        ("LX", "LY", "RX", "RY", "Known"), ("320", "180", "290", "180", "1500"), strict=True
+    ):
+        page.fill("#dp" + name, value)
+    page.click("#dpMeasureGo")
+    ready(page)
+    expect(page.locator("#dpManualNote")).to_contain_text("Z error 0.00 mm")
+    page.click("#dpPlanes")
+    ready(page)
+    page.click("#dpTop")
+    page.click("#dpMap")
+    expect(page.locator("#dpSummary")).to_contain_text("XYZ")
+    with page.expect_download() as item:
+        page.locator('#dpLinks a[href$="depth.npz"]').click()
+    with ZipFile(item.value.path()) as table:
+        assert set(table.namelist()) == {"z_mm.npy", "valid.npy", "disparity_px.npy"}
+    responsive(page)

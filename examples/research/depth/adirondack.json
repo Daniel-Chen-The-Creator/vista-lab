@@ -1,0 +1,80 @@
+{
+  "results": [
+    {
+      "common": {
+        "bad2": 0.06834627022760163,
+        "mae_mm": 20.01859849713771,
+        "mae_px": 2.755040178072989,
+        "mean_relative": 0.00794782916664499,
+        "median_mm": 1.9668291065194126,
+        "p95_mm": 23.644670462706383,
+        "pairs": 2690754,
+        "rmse_mm": 109.42569281202988
+      },
+      "coverage": 0.49166468407574776,
+      "disparities": 288,
+      "grid": {
+        "grid_consistent": 2816604,
+        "grid_forward": 3491988,
+        "grid_height": 1988,
+        "grid_total": 5725440,
+        "grid_valid": 2816604,
+        "grid_width": 2880
+      },
+      "own": {
+        "bad2": 0.0863644567064487,
+        "mae_mm": 29.486302480834137,
+        "mae_px": 4.247057287571176,
+        "mean_relative": 0.012158999884192426,
+        "median_mm": 2.0307992074012873,
+        "p95_mm": 50.40132555421955,
+        "pairs": 2798165,
+        "rmse_mm": 144.07233218670123
+      },
+      "scale": 1
+    },
+    {
+      "common": {
+        "bad2": 0.05810304472278031,
+        "mae_mm": 18.009806526058277,
+        "mae_px": 2.4534079401307265,
+        "mean_relative": 0.007059719236225174,
+        "median_mm": 2.8058202831848575,
+        "p95_mm": 17.06171828612296,
+        "pairs": 2690754,
+        "rmse_mm": 99.58508202925466
+      },
+      "coverage": 0.6360093098018241,
+      "disparities": 144,
+      "grid": {
+        "grid_consistent": 909930,
+        "grid_forward": 1100428,
+        "grid_height": 994,
+        "grid_total": 1431360,
+        "grid_valid": 909930,
+        "grid_width": 1440
+      },
+      "own": {
+        "bad2": 0.09849903029566313,
+        "mae_mm": 25.718760860148173,
+        "mae_px": 3.6761755388803197,
+        "mean_relative": 0.010258458622830383,
+        "median_mm": 3.2386678893285534,
+        "p95_mm": 35.40142837438197,
+        "pairs": 3619660,
+        "rmse_mm": 123.4171796009697
+      },
+      "scale": 2
+    }
+  ],
+  "sha256": {
+    "calib.txt": "eface1c113178399b8fc62470244cf4baea03a41304fc55ade487505e31604fe",
+    "disp0.pfm": "7f60d0734b9a00c8ac56db21a36a2193b67e4ddb02d84360c476c094574a03ff",
+    "im0.png": "b322bad57398336a2730ad4363b267dff2324adcdf0b8aef2a01f931aeaf5ab9",
+    "im1.png": "aeacdae282f68f20ea7175640e061ecddab686886b4a43fe5d4eff255f27beaa"
+  },
+  "shared": 2690754,
+  "source": "https://vision.middlebury.edu/stereo/data/scenes2014/datasets/Adirondack-perfect/",
+  "total": 5725440,
+  "valid_reference": 5691206
+}

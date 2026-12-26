@@ -22,6 +22,7 @@ MODES = {
     "multi": "Multi-target tracking",
     "sync": "Synchronized replay",
     "tune": "Parameter search",
+    "depth": "Stereo depth",
 }
 KEY = re.compile("[0-9a-f]{32}")
 
@@ -58,6 +59,8 @@ class Study:
     detail: dict = field(default_factory=dict)
     artifacts: dict[str, dict] = field(default_factory=dict)
 
+    binary: dict[str, bytes] = field(default_factory=dict)
+
     def save(self, home: Path) -> Path:
         """Expose a study only after its report, manifest and data agree."""
         key = uuid4().hex
@@ -73,6 +76,7 @@ class Study:
             summary=self.summary,
             tables=list(self.tables),
             artifacts=list(self.artifacts),
+            binary=list(self.binary),
         )
         with TemporaryDirectory(dir=root) as temp:
             staging = Path(temp) / key
@@ -88,6 +92,10 @@ class Study:
                 if not re.fullmatch("[a-z_]+", name) or name in ("data", "study"):
                     raise ValueError("Invalid study artifact name")
                 (staging / f"{name}.json").write_text(encode(obj) + "\n", encoding="utf-8")
+            for name, content in self.binary.items():
+                if name not in ("depth.npz", "cloud.ply"):
+                    raise ValueError("Unknown numeric attachment")
+                (staging / name).write_bytes(content)
             self.render(self, staging / "report.pdf")
             staging.rename(root / key)
         return root / key
