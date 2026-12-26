@@ -17,6 +17,7 @@ htmlcov/
 *.webm
 *.m4v
 *.zip
+!/examples/VISTA-Lab-Synthetic-Hand.zip
 /data/
 runs/
 dist/

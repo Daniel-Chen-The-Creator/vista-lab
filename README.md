@@ -33,7 +33,7 @@ Open the printed `http://127.0.0.1:8765` address if needed. The default source i
 
 1. In **Live / Replay**, pause and drag to frame 74. No centre is detected. Kalman continues with a prediction. Frame 78 is the first reacquisition. Switch **Estimate** or **Prediction** to compare the trajectories and horizons.
 2. In **Experiments**, compare common-frame errors with each method's coverage. Select a failure to return to that source frame. **PDF** saves the English report. **Export** includes full-precision CSVs, a figure, a configuration snapshot, events and the replay.
-3. In **Hand simulation**, inspect a cycle, change fingers and select an underlined contact time. **View intent** returns to frame 99 in the visual recording. The hand recording uses a separate clock.
+3. In **Hand simulation**, inspect a cycle, change fingers and select an underlined contact time. **View intent** returns to frame 99 in the visual recording. The hand recording uses a separate clock. To try **Import ZIP**, select the [synthetic hand archive](examples/VISTA-Lab-Synthetic-Hand.zip) without extracting it.
 4. Choose **New run** for a synthetic scene, an explicitly selected local video or a live camera. Adjust colour thresholds and candidate ranking. The camera starts only on an explicit request. **Reset track** keeps the camera clock while clearing target history. **Stop camera** releases the device.
 
 ## Reproducible commands

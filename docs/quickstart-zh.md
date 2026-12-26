@@ -96,7 +96,9 @@ python -m vista_lab analyze --video clip.mov --calibration results/desk.json --s
 
 软件能检查图像尺寸和安装编号。你需要自行确认支架、角度、焦距、缩放和目标所在平面。超出标定范围会留空毫米坐标。立体小球球心与桌面之间有高度差，平面映射会产生视差，不能用来推断单目深度或真实抓取距离。
 
-内置手部数据标为 `synthetic_fixture`。手头另有 HandSim 文件时，可通过 **Import ZIP** 或 `python -m vista_lab hand-import --input 文件路径` 导入。只读取两个规定目录中的成对 CSV。M0 为固定闭合，M1 为各手指确认接触后分别停止。ADC 是模拟计数，不能据此判断真实作用力或抓取成功率。
+内置手部数据标为 `synthetic_fixture`。要练习导入，请在本机工作台的 **Hand simulation** 页面点 **Import ZIP**，选择 [VISTA-Lab-Synthetic-Hand.zip](../examples/VISTA-Lab-Synthetic-Hand.zip)，不用解压。首次导入得到 20 条摘要、3,000 条采样，重复导入会复用同一批次。
+
+手头另有 HandSim 文件时，可通过 **Import ZIP** 或 `python -m vista_lab hand-import --input 文件路径` 导入。只读取两个规定目录中的成对 CSV。M0 为固定闭合，M1 为各手指确认接触后分别停止。ADC 是模拟计数，不能据此判断真实作用力或抓取成功率。
 
 ## 汇报前需要本人核验
 

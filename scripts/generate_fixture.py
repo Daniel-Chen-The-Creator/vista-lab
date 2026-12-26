@@ -3,10 +3,13 @@
 import csv
 import statistics
 from pathlib import Path
+from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 
 from vista_lab.hand import FINGERS, MODES
 
-OUT = Path(__file__).resolve().parents[1] / "src/vista_lab/hand/data"
+ROOT = Path(__file__).resolve().parents[1]
+OUT = ROOT / "src/vista_lab/hand/data"
+ARCHIVE = ROOT / "examples/VISTA-Lab-Synthetic-Hand.zip"
 
 
 def generate(dest: Path) -> None:
@@ -86,5 +89,16 @@ def generate(dest: Path) -> None:
                     )
 
 
+def package(data: Path, archive: Path) -> None:
+    """Publish only the two synthetic CSVs with stable paths and no host metadata."""
+    with ZipFile(archive, "w") as z:
+        for name in ("summary.csv", "traces.csv"):
+            item = ZipInfo(f"synthetic_fixture/results/simulation/{name}")
+            item.create_system = 3
+            item.external_attr = 0o100644 << 16
+            z.writestr(item, (data / name).read_bytes(), compress_type=ZIP_DEFLATED)
+
+
 if __name__ == "__main__":
     generate(OUT)
+    package(OUT, ARCHIVE)

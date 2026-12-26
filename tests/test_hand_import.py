@@ -39,6 +39,16 @@ def archive(pair, prefix="HandSim-Codex-v1/evidence/reference", duplicate=False)
     return data
 
 
+def test_published_example_has_only_the_two_synthetic_csvs(pair):
+    path = Path(__file__).resolve().parents[1] / "examples/VISTA-Lab-Synthetic-Hand.zip"
+    with ZipFile(path) as z:
+        assert z.namelist() == [
+            "synthetic_fixture/results/simulation/summary.csv",
+            "synthetic_fixture/results/simulation/traces.csv",
+        ]
+    assert read_pair(path) == pair
+
+
 def test_bounded_folder_archive_and_idempotence(pair, db, tmp_path, monkeypatch):
     root = tmp_path / "root"
     directory = root / "results" / "simulation"

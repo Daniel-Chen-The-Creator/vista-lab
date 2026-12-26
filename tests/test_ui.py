@@ -5,6 +5,7 @@ import os
 import shutil
 import threading
 import time
+from pathlib import Path
 from urllib.error import HTTPError
 from urllib.request import Request, urlopen
 from zipfile import ZipFile
@@ -239,17 +240,13 @@ def test_camera_consent_and_stop(app, browser, monkeypatch):
 
 
 @pytest.mark.browser
-def test_hand_zip_gate_and_separate_clocks(app, browser, tmp_path):
+def test_hand_zip_gate_and_separate_clocks(app, browser):
     from playwright.sync_api import expect
 
     from vista_lab.hand.files import read_pair
 
     pair = read_pair()
-    archive = tmp_path / "hand-fixture.zip"
-    with ZipFile(archive, "w") as z:
-        z.writestr("fixture/results/simulation/summary.csv", pair.summary)
-        z.writestr("fixture/results/simulation/traces.csv", pair.traces)
-        z.writestr("fixture/unused.txt", "Ignored archive entry")
+    archive = Path(__file__).resolve().parents[1] / "examples/VISTA-Lab-Synthetic-Hand.zip"
     errors = []
     page = browser.new_page(viewport={"width": 1280, "height": 720})
     page.on("pageerror", lambda e: errors.append(str(e)))
