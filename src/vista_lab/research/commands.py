@@ -12,6 +12,7 @@ from ..db import Store, encode
 from ..model import DetectionConfig
 from ..run import video_run
 from .core import MODES, Study
+from .multi import TrackConfig, run_multi
 from .review import demo_clip, evaluate
 
 
@@ -23,6 +24,15 @@ def register(sub):
     review.add_argument("--labels", type=Path)
     review.add_argument("--detector", type=Path)
     review.add_argument("--threshold", type=float, default=5.0)
+    multi = sub.add_parser("multi", help="Associate, inspect and score multiple coloured targets")
+    src = multi.add_mutually_exclusive_group(required=True)
+    src.add_argument("--example", action="store_true")
+    src.add_argument("--video", type=Path)
+    multi.add_argument("--detector", type=Path)
+    multi.add_argument("--labels", type=Path, help="Complete target list on each selected frame")
+    multi.add_argument("--coast-ms", type=float, default=400.0)
+    multi.add_argument("--max-tracks", type=int, default=12)
+    multi.add_argument("--radius", type=float, default=10.0, help="Evaluation gate in pixels")
 
 
 def detector(path: Path | None):
@@ -50,6 +60,13 @@ def compute(args: argparse.Namespace, store: Store) -> Study:
             refs,
             args.threshold,
             source="Synthetic practice video" if args.example else "Local video",
+        )
+    if args.task == "multi":
+        return run_multi(
+            args.video,
+            detector=detector(args.detector),
+            options=TrackConfig(args.coast_ms, args.max_tracks, args.radius),
+            labels=args.labels.read_text(encoding="utf-8-sig") if args.labels else None,
         )
     raise ValueError("Unknown research mode")
 

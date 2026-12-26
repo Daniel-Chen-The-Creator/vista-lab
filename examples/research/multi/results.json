@@ -1,0 +1,87 @@
+{
+  "configuration": {
+    "assumed_fps": false,
+    "coast_ms": 400.0,
+    "detector": {
+      "association": "trend",
+      "coast_ms": 350.0,
+      "gate_margin_px": 18.0,
+      "hue_high": 26,
+      "hue_low": 4,
+      "max_speed_px_s": 800.0,
+      "min_area_px2": 165.0,
+      "min_circularity": 0.7,
+      "saturation_min": 125,
+      "shape": "disc",
+      "value_min": 75
+    },
+    "fps": 30,
+    "height": 360,
+    "input_id": "crossing-v1",
+    "max_tracks": 12,
+    "score_radius_px": 10.0,
+    "source": "Synthetic crossing",
+    "width": 640
+  },
+  "summary": {
+    "ambiguous": 2,
+    "clock_issues": 0,
+    "coasts": 21,
+    "frames": 129,
+    "measured": 366,
+    "peak": 3,
+    "recoveries": 4,
+    "rejected": 0,
+    "scores": [
+      {
+        "false_positives": 0,
+        "idf1": 0.9838709677419355,
+        "idtp": 366,
+        "labelled_frames": 129,
+        "matches": 366,
+        "method": "Motion",
+        "misses": 12,
+        "mota": 0.9682539682539683,
+        "observations": 366,
+        "precision": 1.0,
+        "recall": 0.9682539682539683,
+        "rmse_px": 0.20908334939572668,
+        "switches": 0,
+        "visible": 378
+      },
+      {
+        "false_positives": 0,
+        "idf1": 0.6559139784946236,
+        "idtp": 244,
+        "labelled_frames": 129,
+        "matches": 366,
+        "method": "Last centre",
+        "misses": 12,
+        "mota": 0.962962962962963,
+        "observations": 366,
+        "precision": 1.0,
+        "recall": 0.9682539682539683,
+        "rmse_px": 0.20908334939572668,
+        "switches": 2,
+        "visible": 378
+      },
+      {
+        "false_positives": 0,
+        "idf1": 0.6559139784946236,
+        "idtp": 244,
+        "labelled_frames": 129,
+        "matches": 366,
+        "method": "Reversal",
+        "misses": 12,
+        "mota": 0.962962962962963,
+        "observations": 366,
+        "precision": 1.0,
+        "recall": 0.9682539682539683,
+        "rmse_px": 0.20908334939572668,
+        "switches": 2,
+        "visible": 378
+      }
+    ],
+    "track_count": 3
+  }
+}

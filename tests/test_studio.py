@@ -81,3 +81,41 @@ def test_annotation_interface(studio, tmp_path):
     ready(page)
     expect(page.locator("#reviewSummary")).to_contain_text("119 unlabelled")
     responsive(page)
+
+
+@pytest.mark.browser
+def test_multi_interface(studio, tmp_path):
+    from playwright.sync_api import expect
+
+    page, url = studio
+    page.goto(url + "multi")
+    ready(page)
+    expect(page.locator("#multiScores tbody tr")).to_have_count(3)
+    expect(page.locator("#multiScores")).to_contain_text("98.4%")
+    page.select_option("#multiFocus", "1")
+    page.click("#multiJump")
+    assert 59 <= int(page.input_value("#motIndex")) <= 67
+    page.uncheck("#multiCoast")
+    page.click("#motNext")
+    source = tmp_path / "hidden.avi"
+    demo_clip(source)
+    page.set_input_files("#multiFile", source)
+    ready(page)
+    expect(page.locator("#multiSummary")).to_contain_text("No independent labels")
+    page.locator("#multiReference summary").click()
+    page.set_input_files(
+        "#multiCSV",
+        dict(
+            name="targets.csv",
+            mimeType="text/csv",
+            buffer=b"frame_index,target_id,x_px,y_px,visible\n0,4,60,180,1\n",
+        ),
+    )
+    page.click("#multiRerun")
+    ready(page)
+    expect(page.locator("#multiScores tbody tr")).to_have_count(2)
+    expect(page.locator("#multiScores tbody tr").first).to_contain_text("100.0%")
+    responsive(page)
+    page.click("#reviewTab")
+    ready(page)
+    expect(page.locator("#reviewCount")).to_have_text("0 / 120")

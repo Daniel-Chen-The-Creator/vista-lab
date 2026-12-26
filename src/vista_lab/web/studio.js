@@ -42,10 +42,15 @@ const Studio = (() => {
         ? "application/octet-stream"
         : "application/json";
       if (file) {
-        if (!file.size || file.size > 128 * 1024 * 1024)
-          throw Error("Choose a nonempty recording up to 128 MiB.");
+        const items = Array.isArray(file) ? file : [file];
+        if (
+          !items.length ||
+          items.some((f) => !f?.size || f.size > 128 * 1024 * 1024)
+        )
+          throw Error("Choose nonempty files up to 128 MiB each.");
         headers["X-Settings"] = JSON.stringify(obj);
-        options.body = file;
+        headers["X-Parts"] = JSON.stringify(items.map((f) => f.size));
+        options.body = new Blob(items);
       } else options.body = JSON.stringify(obj);
     }
     const r = await fetch("/api/studio/" + path, options);
@@ -256,6 +261,12 @@ const Studio = (() => {
       },
     };
   }
+  function resizeCanvas(canvas, w, h) {
+    canvas.width = w;
+    canvas.height = h;
+    canvas.style.maxWidth =
+      "min(100%, " + (w / h) * 55 + "svh, " + (w / h) * 525 + "px)";
+  }
   function register(key, name, title, desc, html, init) {
     const tab = el("button", name);
     tab.id = key + "Tab";
@@ -328,6 +339,7 @@ const Studio = (() => {
     detectorUI,
     detector,
     register,
+    resizeCanvas,
     request,
     task,
     links,

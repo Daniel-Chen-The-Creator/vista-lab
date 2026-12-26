@@ -431,3 +431,64 @@ a.brand {
     border-radius: 13px;
   }
 }
+.trackRows {
+  display: grid;
+  gap: 5px;
+  max-height: 225px;
+  overflow: auto;
+  margin: 12px 0;
+}
+.trackRow {
+  display: grid;
+  grid-template-columns: 48px minmax(0, 1fr) 65px;
+  align-items: center;
+  gap: 8px;
+}
+.trackRow.dimmed {
+  opacity: 0.55;
+}
+.trackRow canvas {
+  height: 22px;
+  width: 100%;
+  border-radius: 5px;
+  display: block;
+  background: #f2f6fa;
+  cursor: crosshair;
+}
+.trackRow span {
+  text-align: right;
+}
+#studio input[type="file"] {
+  width: 100%;
+  font-size: 12px;
+  overflow: hidden;
+}
+#studio details .stack {
+  gap: 10px;
+}
+#studio .two label.check {
+  align-self: end;
+  min-height: 36px;
+}
+#studio .split .stack > * {
+  min-width: 0;
+}
+#studio aside.side {
+  padding: 0;
+  justify-content: stretch;
+}
+#studio .side .kpis {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+}
+#studio .side .muted {
+  overflow-wrap: anywhere;
+}
+#studio .two {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+#studio #multiReference {
+  min-width: 0;
+}
+#studio .tag {
+  white-space: normal;
+}

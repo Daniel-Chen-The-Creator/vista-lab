@@ -75,3 +75,9 @@
 - Headless Chromium exposed a blank preview. The loopback policy now permits same-origin images and keeps external image requests blocked. Tested click positioning, revisions, downloads, local file upload, sparse labels, hidden-only samples and mobile layout.
 - Ran `python scripts/build_field_study.py --source <VOT2016 directory>` against matching data archives. ball1 yielded 79/105 hits at 5 px with the exploratory profile, ball2 yielded 0/41. Distributed aggregate metrics only. Rendered and inspected both the field paper and practice report.
 - Ruff, JavaScript syntax checks and `python -m pytest -q -W error::FutureWarning --cov=vista_lab` with Chromium and the external read-only HandSim reference passed, 128 tests and 95% line coverage. Next step is multi-target tracking.
+
+## Research extension 2 · Multiple identities
+
+- Added rectangular minimum-cost assignment, eight-observation velocity fits, ambiguous component handling, gap expiry, independent identity and detection metrics, and a local viewer with selectable trails. Multi-target CSV import supports sparse frames. Predictions cannot improve measured counts.
+- Verified the assignment solver against exhaustive small matrices, lifecycle gates, low frame rates, missed detections, false positives and a label-only counterfactual. On the synthetic crossing the motion fit retained three IDs, with 366/378 visible matches and zero switches. Last-centre association switched twice. Reversing the reference identities after the collision caused two switches on identical pixels.
+- Ran `python -m vista_lab multi --example` and `python scripts/build_mode_reports.py --mode multi`. Inspected both PDF pages and the 1380 px and 390 px layouts. Corrected inherited sidebar spacing. Video upload and reanalysis with labels passed in Chromium. Full suite passed, 134 tests and 95% coverage, including the external reference. Next step is synchronized visual and simulated hand replay.

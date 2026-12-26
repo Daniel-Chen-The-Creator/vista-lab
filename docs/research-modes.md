@@ -40,3 +40,31 @@ python scripts/build_field_study.py
 ```
 
 The second command rebuilds the PDF offline from the checked-in aggregate results.
+
+## 2. Multi-target tracking
+
+1. Open **Multi-target**. Play through frame 64 of **Crossing example**. Select a track or click its time bar. Use **Next interruption** to examine a missing measurement. Solid rings use current observations. Dashed rings and dotted trails mark extrapolations. Toggle **Predictions** to hide them.
+2. For your own recording, select **Colour and shape** and configure one colour band shared by the targets. Use **Open video**. Adjust the maximum simultaneous IDs (1 to 32), maximum gap (0 to 5,000 ms) and detector settings, then choose **Run again**. The local input remains in the browser while the page is open. A colour component tracker works best with distinct markers against a contrasting background.
+3. For independent evaluation, expand **Scoring with labels**, select a CSV and run again. Include **all** markers in every reviewed frame. Give each physical marker one stable positive integer ID throughout. Omit unreviewed frames. The optional reference is consumed only after both trackers finish.
+
+```csv
+frame_index,target_id,x_px,y_px,visible
+0,1,64,91,1
+0,2,576,149,1
+0,3,74,265,1
+26,1,168,103,1
+26,2,472,137,1
+26,3,,,0
+```
+
+4. **Tracks CSV** stores frame, ID, time, state, centre, radius, velocity and elapsed time since measurement. Each frame assigns a component to at most one active ID. Motion fits velocity to eight measured samples and uses a global assignment with speed and size gates, plus dummy matches for gaps. A track that expires cannot reclaim its ID. **Last centre** omits velocity from predicted positions. Capacity drops and unresolved components are counted separately. All rows remain in the ZIP even when the display limits the time bars to 80 IDs.
+5. The evaluator maximises the number of one-to-one centre matches within the selected radius and then minimises distance. The next match to a different ID is a switch, including after a gap. MOTA is one minus the sum of misses, extra detections and switches divided by visible target count. IDF1 globally maps identities to maximise gated matches and divides twice that count by total labels plus observations. Above 256 gated identities on either side, the full-sequence optimization is omitted and IDF1 displays N/A. Prediction-only positions never count as observations.
+
+```sh
+python -m vista_lab multi --example
+python -m vista_lab multi --video markers.mp4 --max-tracks 8 --coast-ms 300
+python -m vista_lab multi --video markers.mp4 --labels targets.csv --radius 10
+python scripts/build_mode_reports.py --mode multi
+```
+
+The [crossing study](../output/pdf/VISTA-Lab-Multi-Target.pdf) tests three rendered markers over 129 frames. Two indistinguishable discs overlap exactly at frame 64. **Reversal** exchanges the reference identities after the collision. Both physical histories generate the same frames. This counterfactual shows why identity metrics depend on the assumed motion. A trajectory crossing alone cannot establish which object emerged on each side. See the [reference values](../examples/research/multi/results.json).

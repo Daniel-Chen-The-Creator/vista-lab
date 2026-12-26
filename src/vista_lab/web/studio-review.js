@@ -167,14 +167,7 @@
             next.height;
           $("useTruth").hidden = !!file;
           $("reviewResults").hidden = true;
-          canvas.width = clip.width;
-          canvas.height = clip.height;
-          canvas.style.maxWidth =
-            "min(100%, " +
-            (clip.width / clip.height) * 55 +
-            "svh, " +
-            (clip.width / clip.height) * 525 +
-            "px)";
+          Studio.resizeCanvas(canvas, clip.width, clip.height);
           $("markCoord").textContent = "";
           track.set(clip.frames.map((f) => f.t));
         },

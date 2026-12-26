@@ -113,3 +113,4 @@ python -m vista_lab analyze --video clip.mov --calibration results/desk.json --s
 使用当前主分支安装，启动工作台后点击 **Research modes**。默认访问地址为 `http://127.0.0.1:8765/research`。旧版单文件回放仅用于演示。每次评分独立保存到 `results/research`，详情见[英文操作说明](research-modes.md)。**Study files** 提供历史英文 PDF 和包含数据表的 ZIP。
 
 1. **Video labels** 打开本地视频，暂停后点选目标中心，用 H 标记遮挡，方向键逐帧移动。**Save draft** 保存草稿，**Score labels** 计算误差并导出。可先用 **Use practice labels** 检查流程。
+2. **Multi-target** 打开多个同色标记物的视频，选择编号、拖动时间条或点击 **Next interruption**。实线表示测量值，虚线表示预测值。在 **Scoring with labels** 导入含 `target_id` 的 CSV 后点击 **Run again**，即可计算 IDF1 和换号次数。

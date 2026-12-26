@@ -6,6 +6,7 @@ import json
 import re
 from pathlib import Path
 from tempfile import TemporaryDirectory
+from uuid import uuid4
 
 from ..exports import zip_export
 from ..model import DetectionConfig
@@ -13,6 +14,7 @@ from ..replay import WEB
 from ..run import video_run
 from .core import history, manifest
 from .media import MAX_BYTES, Preview
+from .multi import TrackConfig, run_multi
 from .review import as_rows, csv_labels, demo_clip, draft, evaluate, read_rows
 
 
@@ -25,13 +27,13 @@ def studio_page():
     return (
         template.replace("<!--MARK-->", joined(["mark.svg"]))
         .replace("/*STYLE*/", joined(["style.css", "studio.css"]))
-        .replace("/*SCRIPT*/", joined(["studio.js", "studio-review.js"]))
+        .replace("/*SCRIPT*/", joined(["studio.js", "studio-review.js", "studio-multi.js"]))
     ).encode()
 
 
-def saved(api, study):
+def saved(api, study, **temporary):
     directory = study.save(api.server.database.parent)
-    return api.json({**manifest(directory), "detail": study.detail})
+    return api.json({**manifest(directory), "detail": study.detail, **temporary})
 
 
 def result_file(api, folder, name):
@@ -77,6 +79,59 @@ def upload(api, path):
     if not isinstance(cfg, dict):
         raise ValueError("Invalid input settings")
     return cfg
+
+
+def parts(api, folder, names, *, minimum=None):
+    """Bound a local binary upload. Client names never enter server paths."""
+    if api.headers.get("Content-Type", "").split(";")[0] != "application/octet-stream":
+        raise ValueError("Select local files")
+    lengths = json.loads(api.headers.get("X-Parts", "[]"))
+    minimum = len(names) if minimum is None else minimum
+    if (
+        not isinstance(lengths, list)
+        or not minimum <= len(lengths) <= len(names)
+        or any(type(n) is not int or not 0 < n <= MAX_BYTES for n in lengths)
+    ):
+        raise ValueError("Invalid file sizes or file count")
+    settings = json.loads(api.headers.get("X-Settings", "{}"))
+    if not isinstance(settings, dict):
+        raise ValueError("Invalid analysis settings")
+    data = memoryview(api.read_body(MAX_BYTES * 2))
+    if sum(lengths) != len(data):
+        raise ValueError("Incomplete file upload")
+    files = []
+    cursor = 0
+    for j, length in enumerate(lengths):
+        file = Path(folder) / names[j]
+        file.write_bytes(data[cursor : cursor + length])
+        files.append(file)
+        cursor += length
+    return settings, files
+
+
+def preview_key(api, preview):
+    key = uuid4().hex
+    api.server.memory.put(key, preview)
+    return key
+
+
+def multi_route(api, store, example):
+    preview = Preview()
+    with TemporaryDirectory(dir=store.path.parent) as d:
+        cfg, files = (
+            (api.read_json(), [])
+            if example
+            else parts(api, d, ["sample.video", "labels.csv"], minimum=1)
+        )
+        labels = files[1].read_text(encoding="utf-8-sig") if len(files) > 1 else None
+        study = run_multi(
+            None if example else files[0],
+            detector=DetectionConfig(**cfg.get("detector", {})),
+            options=TrackConfig(**cfg.get("options", {})),
+            labels=labels,
+            preview=preview,
+        )
+    return saved(api, study, preview=preview_key(api, preview))
 
 
 def open_video(api, store, example):
@@ -141,4 +196,6 @@ def review_route(api, store, action):
 def post(api, store, path):
     if path.startswith("/api/studio/review/"):
         return review_route(api, store, path.rsplit("/", 1)[1])
+    if path in ("/api/studio/multi/example", "/api/studio/multi/open"):
+        return multi_route(api, store, path.endswith("/example"))
     raise ValueError("Unknown research mode")
