@@ -10,6 +10,8 @@ VISTA Lab tracks coloured markers, scores labelled recordings, compares motion e
 
 ## Research modes
 
+**4.5.0 checkpoint** · [Remaining work and validation priorities (English PDF)](output/pdf/VISTA-Lab-Outstanding-Work.pdf) · [Tested revision](https://github.com/Daniel-Chen-The-Creator/vista-lab/commit/d26d5159fd02b73e1320fb48b02f72a0233bd049)
+
 Install the current `main` branch and select **Research modes** in the workbench. The archived 4.0.0 installation guide predates these five modes. See the [step-by-step mode guide](docs/research-modes.md) for data formats, scoring rules, examples and reproducibility.
 
 | Mode | Example command | English report |
