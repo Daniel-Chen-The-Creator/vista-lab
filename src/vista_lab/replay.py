@@ -8,6 +8,7 @@ from pathlib import Path
 
 import cv2
 
+from .calibration import Calibration
 from .db import encode
 from .model import Experiment, Image, Sample
 from .scoring import error_px, recovery_windows, worst_frames
@@ -65,6 +66,13 @@ def view(exp: Experiment, *, images: bool = False) -> dict:
     m = exp.meta
     algorithms = [n for n in NAMES if n in m["config"]["algorithms"]]
     frames = [frame_record(s) for s in exp.samples]
+    if evidence := m["config"].get("calibration"):
+        mapping = Calibration.restore(evidence)
+        for frame in frames:
+            for estimate in frame["alg"].values():
+                x, y, _, _ = mapping.position_velocity(estimate["x"], estimate["y"])
+                if x is not None:
+                    estimate["plane"] = [x, y]
     if images and m["source"] == "synthetic" and m["config"]["renderer"] == RENDERER:
         source = Synthetic(Sequence(**m["config"]["sequence"]))
         for f in frames:

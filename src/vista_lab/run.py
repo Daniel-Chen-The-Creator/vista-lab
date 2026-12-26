@@ -9,8 +9,10 @@ from itertools import chain
 from pathlib import Path
 
 from .annotations import read_labels
+from .calibration import Calibration
 from .db import Store, encode
 from .engine import Processor
+from .filters import ALGORITHMS, FilterConfig
 from .model import DetectionConfig, Image, Reference, Sample
 from .scoring import score
 from .sources import SourceError, capture, file_id
@@ -70,10 +72,15 @@ def record(
     return rid
 
 
-def settings(detector: DetectionConfig, tolerance_ms: float = DEFAULT_TOLERANCE_MS) -> dict:
+def settings(
+    detector: DetectionConfig,
+    tolerance_ms: float = DEFAULT_TOLERANCE_MS,
+    filters: FilterConfig | None = None,
+) -> dict:
     return {
         "detector": asdict(detector),
-        "algorithms": {"raw": "1.0", "hold": "1.0"},
+        "algorithms": ALGORITHMS,
+        "filter": asdict(filters or FilterConfig()),
         "tolerance_ms": tolerance_ms,
     }
 
@@ -83,13 +90,14 @@ def synthetic_run(
     spec: Sequence | None = None,
     *,
     detector: DetectionConfig | None = None,
+    filters: FilterConfig | None = None,
     tolerance_ms: float = DEFAULT_TOLERANCE_MS,
     group: dict | None = None,
 ) -> str:
     spec = spec or Sequence()
     source = Synthetic(spec)
     detector = detector or DetectionConfig()
-    config = settings(detector, tolerance_ms)
+    config = settings(detector, tolerance_ms, filters)
     config.update(sequence=asdict(spec), renderer=RENDERER, group=group)
     identifier = hashlib.sha256((RENDERER + encode(asdict(spec))).encode()).hexdigest()
     meta = dict(
@@ -103,7 +111,11 @@ def synthetic_run(
         config=config,
     )
     return record(
-        store, Processor("synthetic", spec.fps, detector), source.frames(), meta, source.reference
+        store,
+        Processor("synthetic", spec.fps, detector, filters=filters),
+        source.frames(),
+        meta,
+        source.reference,
     )
 
 
@@ -112,7 +124,10 @@ def video_run(
     path: Path,
     *,
     detector: DetectionConfig | None = None,
+    filters: FilterConfig | None = None,
     labels: Path | None = None,
+    calibration: Calibration | None = None,
+    setup_id: str | None = None,
     preview: Callable[[Image, Sample], None] | None = None,
 ) -> str:
     detector = detector or DetectionConfig()
@@ -120,13 +135,18 @@ def video_run(
         stream = cap.frames()
         first = next(stream)
         height, width = first[0].shape[:2]
+        if calibration:
+            calibration.check_setup(width, height, setup_id)
         refs = read_labels(labels, width, height) if labels else {}
-        config = settings(detector)
+        config = settings(detector, filters=filters)
         config.update(
-            fps_assumed=cap.assumed_fps, annotation_id=file_id(labels) if labels else None
+            calibration=asdict(calibration) if calibration else None,
+            fps_assumed=cap.assumed_fps,
+            annotation_id=file_id(labels) if labels else None,
         )
         meta = dict(
             source="video",
+            calibration_id=calibration.calibration_id if calibration else None,
             input_id=file_id(path),
             scene="local_video",
             width=width,
@@ -136,7 +156,7 @@ def video_run(
         )
         return record(
             store,
-            Processor("video_pts", cap.fps, detector, cap.assumed_fps),
+            Processor("video_pts", cap.fps, detector, cap.assumed_fps, filters),
             chain((first,), stream),
             meta,
             refs.get,

@@ -1,0 +1,51 @@
+{
+  "scenes": [
+    "constant",
+    "turn",
+    "brightness",
+    "short_occlusion",
+    "long_occlusion",
+    "distractor",
+    "stationary"
+  ],
+  "development_seeds": [
+    3,
+    11,
+    29
+  ],
+  "test_seeds": [
+    101,
+    211,
+    307,
+    401,
+    503
+  ],
+  "frames": 151,
+  "width": 640,
+  "height": 480,
+  "fps": 30.0,
+  "radius": 18,
+  "horizons_ms": [
+    100,
+    250,
+    500
+  ],
+  "tolerance_ms": 17,
+  "detector": {
+    "hue_low": 4,
+    "hue_high": 26,
+    "saturation_min": 125,
+    "value_min": 75,
+    "min_area_px2": 165.0,
+    "min_circularity": 0.7,
+    "max_speed_px_s": 800,
+    "gate_margin_px": 18,
+    "coast_ms": 350
+  },
+  "filter": {
+    "ema_tau_ms": 90.0,
+    "measurement_sd_px": 1.8,
+    "acceleration_sd_px_s2": 400.0,
+    "initial_speed_sd_px_s": 300.0
+  }
+}

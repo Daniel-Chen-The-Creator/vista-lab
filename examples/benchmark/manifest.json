@@ -1,0 +1,251 @@
+{
+  "id": "0993fc017b9b40cbbdf0bc8d69ab0368",
+  "spec_hash": "2d804743aab12da71492fdc8810cd4fa51aa9eff18d6362b41bdfee2d04e52ee",
+  "split": "test",
+  "config": {
+    "scenes": [
+      "constant",
+      "turn",
+      "brightness",
+      "short_occlusion",
+      "long_occlusion",
+      "distractor",
+      "stationary"
+    ],
+    "development_seeds": [
+      3,
+      11,
+      29
+    ],
+    "test_seeds": [
+      101,
+      211,
+      307,
+      401,
+      503
+    ],
+    "frames": 151,
+    "width": 640,
+    "height": 480,
+    "fps": 30.0,
+    "radius": 18,
+    "horizons_ms": [
+      100,
+      250,
+      500
+    ],
+    "tolerance_ms": 17,
+    "detector": {
+      "hue_low": 4,
+      "hue_high": 26,
+      "saturation_min": 125,
+      "value_min": 75,
+      "min_area_px2": 165.0,
+      "min_circularity": 0.7,
+      "max_speed_px_s": 800,
+      "gate_margin_px": 18,
+      "coast_ms": 350
+    },
+    "filter": {
+      "ema_tau_ms": 90.0,
+      "measurement_sd_px": 1.8,
+      "acceleration_sd_px_s2": 400.0,
+      "initial_speed_sd_px_s": 300.0
+    }
+  },
+  "environment": {
+    "python": "3.11.18",
+    "platform": "Linux",
+    "release": "6.18.64",
+    "machine": "x86_64",
+    "numpy": "2.2.6",
+    "opencv": "4.12.0",
+    "sqlite": "3.53.1",
+    "opencv_threads": 1
+  },
+  "app_version": "4.0.0",
+  "renderer": "bench-1.0",
+  "algorithms": {
+    "raw": "1.0",
+    "ema": "1.0",
+    "kalman": "1.0"
+  },
+  "runs": [
+    {
+      "run_id": "df41ae2104f246018b8ee45a18ac162c",
+      "scene": "constant",
+      "seed": 101
+    },
+    {
+      "run_id": "d3749332ef214a439a128e5bc8cd12b9",
+      "scene": "constant",
+      "seed": 211
+    },
+    {
+      "run_id": "b79b228cf4334525a20c0168b869b52f",
+      "scene": "constant",
+      "seed": 307
+    },
+    {
+      "run_id": "b1d1d1b426c248bba75234ccb4d5a57a",
+      "scene": "constant",
+      "seed": 401
+    },
+    {
+      "run_id": "9a67ddee983a48bb87ea22d4bcd469f3",
+      "scene": "constant",
+      "seed": 503
+    },
+    {
+      "run_id": "617bb07aeb554c619bd27c6a200258bc",
+      "scene": "turn",
+      "seed": 101
+    },
+    {
+      "run_id": "adf90d42b2944887b6af52bb971cd56c",
+      "scene": "turn",
+      "seed": 211
+    },
+    {
+      "run_id": "0db2ee87198e4623aee29fc51b8bd851",
+      "scene": "turn",
+      "seed": 307
+    },
+    {
+      "run_id": "4df77067605849918396ca5ddafff088",
+      "scene": "turn",
+      "seed": 401
+    },
+    {
+      "run_id": "277168bfa70f4f208516f44cbd922dff",
+      "scene": "turn",
+      "seed": 503
+    },
+    {
+      "run_id": "03d9ea2f97e14253953c72617562f711",
+      "scene": "brightness",
+      "seed": 101
+    },
+    {
+      "run_id": "7e624c261f3647818d72198f39d543af",
+      "scene": "brightness",
+      "seed": 211
+    },
+    {
+      "run_id": "b0246c5b82db42dc8c47047ef8c5ee4f",
+      "scene": "brightness",
+      "seed": 307
+    },
+    {
+      "run_id": "c2992286d3834ff1916525073776d87f",
+      "scene": "brightness",
+      "seed": 401
+    },
+    {
+      "run_id": "4123bcb47a0c48a79af827c81131dced",
+      "scene": "brightness",
+      "seed": 503
+    },
+    {
+      "run_id": "8fa656847da44327ae281ec860aafaf5",
+      "scene": "short_occlusion",
+      "seed": 101
+    },
+    {
+      "run_id": "ef174813777046d2986615cb15a33921",
+      "scene": "short_occlusion",
+      "seed": 211
+    },
+    {
+      "run_id": "717f2ef08a604960a25b114d6df715ed",
+      "scene": "short_occlusion",
+      "seed": 307
+    },
+    {
+      "run_id": "f080a433d6a9465d9f1117ed0d4ee149",
+      "scene": "short_occlusion",
+      "seed": 401
+    },
+    {
+      "run_id": "191f6c0bb2c74b85b550162d87cf68a2",
+      "scene": "short_occlusion",
+      "seed": 503
+    },
+    {
+      "run_id": "bb26b58eb88648129b6c556430768bcc",
+      "scene": "long_occlusion",
+      "seed": 101
+    },
+    {
+      "run_id": "83756f45ea1a4b55bd87d64654c51b91",
+      "scene": "long_occlusion",
+      "seed": 211
+    },
+    {
+      "run_id": "1c6216816773427bbfec32ece1f980ce",
+      "scene": "long_occlusion",
+      "seed": 307
+    },
+    {
+      "run_id": "d20ef152b8d14d7bb0ebdaa3c32fe954",
+      "scene": "long_occlusion",
+      "seed": 401
+    },
+    {
+      "run_id": "b9bf6d44a9b748789e2bc1fe4fa97b7a",
+      "scene": "long_occlusion",
+      "seed": 503
+    },
+    {
+      "run_id": "d6f2ad74a36c4c1fb7f42450e2fa811b",
+      "scene": "distractor",
+      "seed": 101
+    },
+    {
+      "run_id": "0a509a12f08e4b87a653a1e23592b4de",
+      "scene": "distractor",
+      "seed": 211
+    },
+    {
+      "run_id": "22276ee120944291bb8f704042a0ce8b",
+      "scene": "distractor",
+      "seed": 307
+    },
+    {
+      "run_id": "9c0c09ed60a043adad75a5b49cabc88f",
+      "scene": "distractor",
+      "seed": 401
+    },
+    {
+      "run_id": "841918dfc2ee431f9297ac54e17a3ff4",
+      "scene": "distractor",
+      "seed": 503
+    },
+    {
+      "run_id": "7536bc23b58c4c179d677f0d46724b1c",
+      "scene": "stationary",
+      "seed": 101
+    },
+    {
+      "run_id": "532df8baeda045e687daa15eafde8aaa",
+      "scene": "stationary",
+      "seed": 211
+    },
+    {
+      "run_id": "ece2375f84824e53bb7a36e10796c0d9",
+      "scene": "stationary",
+      "seed": 307
+    },
+    {
+      "run_id": "448cb740aa854ae8be911c8719bfeb25",
+      "scene": "stationary",
+      "seed": 401
+    },
+    {
+      "run_id": "6dddf4b440b74584b7e7b455859a9c6c",
+      "scene": "stationary",
+      "seed": 503
+    }
+  ],
+  "complete": true
+}

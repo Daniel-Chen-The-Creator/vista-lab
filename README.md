@@ -4,7 +4,7 @@
 
 [Research plan and experimental protocol (PDF)](output/pdf/VISTA-Lab-Research-Plan.pdf) · [Architecture](docs/architecture.md) · [Verification log](PROGRESS.md)
 
-How much jitter does smoothing remove, and how far does an estimate lag after a turn? VISTA Lab is an AI-assisted, offline vision project for investigating this question using controlled image sequences. The first milestone tracks a single coloured disc. Later milestones add paired comparisons, planar calibration and an offline hand interface.
+How much jitter does smoothing remove, and how far does an estimate lag after a turn? VISTA Lab is an AI-assisted, offline vision project for investigating this question using controlled image sequences. The application follows one coloured disc, compares three estimators and supports a validated planar mapping.
 
 ## Run the tracking checkpoint
 
@@ -48,3 +48,15 @@ python -m vista_lab analyze --video example.mov --labels examples/annotations.cs
 ```
 
 Supply your own clip and matching labels for the final command, or omit `--labels` to work without reference positions. See the [data dictionary](docs/data-dictionary.md) for units and missing values.
+
+## Paired tracking experiments
+
+[Tracking study (PDF)](output/pdf/VISTA-Lab-Tracking-Study.pdf) · [Association follow-up (PDF)](output/pdf/VISTA-Lab-Association-Study.pdf) · [Protocol and calibration](docs/experiment-methods.md) · [Results](examples/benchmark/)
+
+```sh
+python -m vista_lab benchmark --config configs/benchmark.json
+python -m vista_lab association
+python -m vista_lab calibrate --synthetic
+```
+
+The original protocol retains the crossing failure. New interactive runs use a motion-history rule evaluated on separate sequences. Both studies use synthetic images. The [calibration target](output/pdf/VISTA-Lab-Calibration-Target.pdf) is designed for printing at 100% scale.

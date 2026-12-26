@@ -3,7 +3,9 @@
 from __future__ import annotations
 
 import math
+from collections import deque
 from dataclasses import replace
+from statistics import median
 from time import perf_counter
 
 import cv2
@@ -72,6 +74,30 @@ class Detector:
         self.last: Detection | None = None
         self.last_ms: float | None = None
         self.missed = False
+        self.history: deque[tuple[float, float, float]] = deque(maxlen=15)
+
+    def _trend(self, now_ms: float) -> tuple[float, float] | None:
+        """Robust short linear extrapolation, used only to rank competing contours.
+
+        Median long-baseline slopes downweight noisy one-frame displacements and
+        partial merges. The reported raw position always remains a measured centre.
+        """
+        past = [row for row in self.history if 0 < now_ms - row[0] <= 700]
+        if len(past) < 5:
+            return None
+        slopes = [
+            ((x1 - x0) / (t1 - t0), (y1 - y0) / (t1 - t0))
+            for i, (t0, x0, y0) in enumerate(past)
+            for t1, x1, y1 in past[i + 1 :]
+            if t1 - t0 >= 90
+        ]
+        if not slopes:
+            return None
+        sx, sy = map(median, zip(*slopes, strict=True))
+        return (
+            median(x + sx * (now_ms - t) for t, x, _ in past),
+            median(y + sy * (now_ms - t) for t, _, y in past),
+        )
 
     def update(self, image: Image, stamp: Stamp) -> Observation:
         start = perf_counter()
@@ -79,6 +105,13 @@ class Detector:
         age_ms = stamp.t_ms - self.last_ms if self.last_ms is not None else math.inf
         age = age_ms / 1000.0
         recent = self.last is not None and 0 < age_ms <= self.config.coast_ms
+        if not recent:
+            self.history.clear()
+        trend = (
+            self._trend(stamp.t_ms)
+            if self.config.association == "trend" and len(found) > 1
+            else None
+        )
         choices = []
         for d in found:
             if recent and self.last is not None:
@@ -89,6 +122,8 @@ class Detector:
                 distance = math.hypot(
                     dx - (self.last.vx or 0) * age, dy - (self.last.vy or 0) * age
                 )
+                if trend is not None:
+                    distance = math.hypot(d.x - trend[0], d.y - trend[1])
                 score = d.quality * math.exp(-distance / gate)
                 d = replace(d, quality=score, vx=dx / age, vy=dy / age)
             else:
@@ -98,6 +133,7 @@ class Detector:
             hit = max(choices, key=lambda z: z[0])[1]
             state = "reacquired" if self.last and (self.missed or not recent) else "observed"
             self.last, self.last_ms, self.missed = hit, stamp.t_ms, False
+            self.history.append((stamp.t_ms, hit.x, hit.y))
         else:
             self.missed = True
             hit = None

@@ -9,7 +9,7 @@ from threading import Lock
 from matplotlib.backends.backend_agg import FigureCanvasAgg
 from matplotlib.figure import Figure
 
-from .model import Experiment
+from .model import HORIZONS, Experiment
 from .publication import BLACK, BLUE, BOLD, LEFT, MONO, RIGHT, Paper
 from .replay import NAMES
 from .scoring import error_px, recovery_windows, score, worst_frames
@@ -96,7 +96,7 @@ def trace(
     for i in range(6):
         x = x0 + (x1 - x0) * i / 5
         p.text(x, top + height + 16, fmt(xmin + (xmax - xmin) * i / 5, 2), 9, align="center")
-    for j, (a, pairs) in enumerate(series.items()):
+    for j, (a, pairs) in reversed(list(enumerate(series.items()))):
         color, weight, dash = [(BLACK, 1, (1.3, 2)), (BLACK, 1.3, (6, 3)), (BLUE, 3, ())][j % 3]
         if len(series) == 2 and j == 1:
             color, weight, dash = BLUE, 2.5, ()
@@ -265,7 +265,7 @@ def run_pdf(exp: Experiment, path: Path):
     else:
         missing = [s.observation.stamp.index for s in exp.samples if not s.observation.detection]
         text = (
-            "First missing frame indices: " + ", ".join(map(str, missing[:10]))
+            "Missing observations begin at frame indices " + ", ".join(map(str, missing[:10]))
             if missing
             else "No missing detections."
         )
@@ -291,16 +291,70 @@ def run_pdf(exp: Experiment, path: Path):
         "A missing recovery contributes no latency value. A predicted point is never a detection."
     )
     p.block(604, "Visibility and recovery", description, 713)
-    _methods_page(p, exp, metrics, names)
+    has_forecasts = any(m.get("cv_100_rmse_px") and m["cv_100_rmse_px"].n for m in metrics.values())
+    if labelled and has_forecasts:
+        _forecast_page(p, exp, metrics, names)
+    _methods_page(p, exp, names)
     p.save()
 
 
-def _methods_page(p, exp, metrics, names):
+def _forecast_page(p, exp, metrics, names):
+    p.page(
+        "03   Prediction",
+        "Forecast error by horizon",
+        "Does constant-velocity extrapolation improve on holding the latest estimate? Each comparison uses the same origins and future reference positions.",
+    )
+    rows = []
+    for h in HORIZONS:
+        for a in names:
+            hold = metrics[a][f"hold_{h}_rmse_px"]
+            cv = metrics[a][f"cv_{h}_rmse_px"]
+            delta = f"{cv.value - hold.value:+.3f}" if cv.n else "N/A"
+            rows.append(
+                [
+                    f"{h} ms" if a == names[0] else "",
+                    NAMES[a],
+                    cv.n,
+                    fmt(hold.value),
+                    fmt(cv.value),
+                    delta,
+                ]
+            )
+    p.table(
+        202,
+        ["Horizon", "Origin", "Pairs", "Hold (px)", "Velocity (px)", "Delta (px)"],
+        rows,
+        [80, 80, 68, 97, 100, 95],
+        height=25,
+    )
+    p.paragraph(
+        LEFT,
+        476,
+        "Entries are two-dimensional RMSE values. Delta is velocity minus hold. A negative value favours extrapolation. Pairs count matched origins within this sequence.",
+        size=10.5,
+        leading=15,
+        bottom=523,
+    )
+    p.block(
+        556,
+        "Time matching",
+        f"At each origin with a detection and a complete set of forecasts, select the closest later frame within {exp.meta['config']['tolerance_ms']:g} ms of the requested time. Ties go to the earlier frame. Exclude targets past the end and frames with no reference centre.",
+        634,
+    )
+    p.block(
+        665,
+        "Interpretation",
+        "Velocity is held constant through the forecast horizon. A reversal can invalidate this assumption. Overlapping forecasts share frames and cannot serve as independent trials.",
+        724,
+    )
+
+
+def _methods_page(p, exp, names):
     m = exp.meta
     cfg = m["config"]
     d = cfg["detector"]
     p.page(
-        "03   Protocol",
+        f"{p.number + 1:02d}   Protocol",
         "Methods and limitations",
         "One sequence provides one paired experimental unit. All estimators receive the same sequence of colour-based detections.",
     )

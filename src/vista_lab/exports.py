@@ -8,6 +8,7 @@ from collections.abc import Iterable
 from pathlib import Path
 from zipfile import ZIP_DEFLATED, ZipFile
 
+from .calibration import Calibration
 from .db import encode
 from .model import Experiment
 from .replay import offline
@@ -23,6 +24,8 @@ def csv_file(path: Path, header: str, rows: Iterable) -> None:
 
 def _tracks(exp: Experiment):
     rid = exp.meta["run_id"]
+    evidence = exp.meta["config"].get("calibration")
+    mapping = Calibration.restore(evidence) if evidence else None
     for s in exp.samples:
         o = s.observation
         d, r, t = o.detection, s.reference, o.stamp
@@ -48,6 +51,7 @@ def _tracks(exp: Experiment):
                 e.y,
                 e.vx,
                 e.vy,
+                *(mapping.position_velocity(e.x, e.y, e.vx, e.vy) if mapping else (None,) * 4),
                 r.x if r else None,
                 r.y if r else None,
                 int(r.visible) if r else None,
@@ -68,7 +72,7 @@ def tables(exp: Experiment, out: Path) -> None:
         out / "tracks.csv",
         "run_id,frame_index,t_ms,dt_ms,source_ms,clock,time_issue,observation,"
         "raw_x_px,raw_y_px,radius_px,quality,raw_vx_px_s,raw_vy_px_s,algorithm,state,x_px,y_px,"
-        "vx_px_s,vy_px_s,ref_x_px,ref_y_px,visible,error_px,detection_ms,filter_ms,processing_ms",
+        "vx_px_s,vy_px_s,x_mm,y_mm,vx_mm_s,vy_mm_s,ref_x_px,ref_y_px,visible,error_px,detection_ms,filter_ms,processing_ms",
         _tracks(exp),
     )
     csv_file(

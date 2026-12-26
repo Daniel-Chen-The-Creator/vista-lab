@@ -27,8 +27,16 @@ class DetectionConfig:
     max_speed_px_s: float = 800.0
     gate_margin_px: float = 18.0
     coast_ms: float = 350.0
+    association: Literal["instant", "trend"] = "trend"
+
+    @classmethod
+    def from_snapshot(cls, values: dict) -> DetectionConfig:
+        # Protocols recorded before the association follow-up used the last displacement.
+        return cls(**{"association": "instant", **values})
 
     def __post_init__(self) -> None:
+        if self.association not in ("instant", "trend"):
+            raise ValueError("Unknown association rule")
         for name in ("hue_low", "hue_high", "saturation_min", "value_min"):
             value = getattr(self, name)
             if type(value) is not int or not 0 <= value <= (179 if "hue" in name else 255):

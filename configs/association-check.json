@@ -1,0 +1,7 @@
+{
+  "scene": "distractor",
+  "development_seeds": [7, 13, 17, 19, 23, 31, 37, 43],
+  "test_seeds": [601, 607, 613, 617, 619, 631, 641, 643, 647, 653, 659, 661, 673, 677, 683, 691, 701, 709, 719, 727],
+  "trailing_frames": 10,
+  "threshold_diameters": 1.0
+}

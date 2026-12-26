@@ -153,16 +153,24 @@ def score(samples: list[Sample], scene: str = "", tolerance_ms: float = 17) -> S
             jitter = float(np.sqrt(np.var(xy, axis=0).sum())) if len(xy) > 1 else None
             values["jitter_px"] = Metric(jitter, "px", len(xy))
         if scene == "turn" and common:
-            apex = max(common, key=lambda s: s.reference.x)
+            apex = max(
+                (s for s in samples if s.reference and s.reference.x is not None),
+                key=lambda s: s.reference.x,
+            )
             t0 = apex.observation.stamp.t_ms
             near = [s for s in common if abs(s.observation.stamp.t_ms - t0) <= 350]
+            if not near:
+                values["turn_delay_ms"] = Metric(None, "ms", 0)
+                values["turn_peak_error_px"] = Metric(None, "px", 0)
+                scores[a] = values
+                continue
             peak = max(near, key=lambda s: s.estimates[a].x)
             values["turn_delay_ms"] = Metric(peak.observation.stamp.t_ms - t0, "ms", len(near))
             values["turn_peak_error_px"] = Metric(
                 max(error_px(s.estimates[a], s.reference) for s in near), "px", len(near)
             )
         scores[a] = values
-    if any(e.forecasts for s in samples for e in s.estimates.values()):
+    if "kalman" in algorithms or any(e.forecasts for s in samples for e in s.estimates.values()):
         forecast_metrics(samples, scores, tolerance_ms)
     return scores
 

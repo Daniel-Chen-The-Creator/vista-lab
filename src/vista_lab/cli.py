@@ -13,7 +13,9 @@ from pathlib import Path
 import cv2
 
 from . import __version__
+from .calibration import Calibration, fit_plane
 from .db import Store
+from .filters import ALGORITHMS, FilterConfig
 from .model import DetectionConfig
 from .run import synthetic_run, video_run
 from .sources import file_id
@@ -41,6 +43,19 @@ def parser() -> argparse.ArgumentParser:
     video = sub.add_parser("analyze", help="Analyse a local video, saving numeric tracks only")
     video.add_argument("--video", type=Path, required=True)
     video.add_argument("--labels", type=Path)
+    video.add_argument("--calibration", type=Path)
+    video.add_argument("--setup-id", help="Confirm the camera and setup are unchanged")
+    calibration = sub.add_parser(
+        "calibrate", help="Estimate and validate an image-to-plane mapping"
+    )
+    mode = calibration.add_mutually_exclusive_group(required=True)
+    mode.add_argument("--synthetic", action="store_true")
+    mode.add_argument("--image", type=Path, help="A photograph of the printed target")
+    mode.add_argument("--points", type=Path, help="Known fit and check pairs in JSON")
+    mode.add_argument("--print-board", type=Path, help="Write a printable vector target PDF")
+    calibration.add_argument("--setup-id")
+    calibration.add_argument("--threshold-mm", type=float, default=1.0)
+    calibration.add_argument("--out", type=Path)
     repeat = sub.add_parser("repeat", help="Repeat an experiment from an exported config.json")
     repeat.add_argument("--config", type=Path, required=True)
     repeat.add_argument("--video", type=Path)
@@ -54,6 +69,18 @@ def parser() -> argparse.ArgumentParser:
     audit = sub.add_parser("audit", help="Check missing values and database integrity for a run")
     audit.add_argument("--run-id", default="latest")
     sub.add_parser("summary", help="Return SQL groups of complete experiments")
+    benchmark = sub.add_parser(
+        "benchmark", help="Evaluate a paired, frozen set of complete sequences"
+    )
+    benchmark.add_argument("--config", type=Path, default=Path("configs/benchmark.json"))
+    benchmark.add_argument("--split", choices=("development", "test"), default="test")
+    benchmark.add_argument("--resume", help="Continue a benchmark by its 32-character ID")
+    association = sub.add_parser("association", help="Run the secondary, disjoint crossing test")
+    association.add_argument("--config", type=Path, default=Path("configs/benchmark.json"))
+    association.add_argument(
+        "--extension", type=Path, default=Path("configs/association-check.json")
+    )
+    association.add_argument("--split", choices=("development", "test"), default="test")
     ui = sub.add_parser("ui", help="Start a local web interface")
     ui.add_argument("--port", type=int, default=8765)
     ui.add_argument("--no-browser", action="store_true")
@@ -70,7 +97,10 @@ def _read(path: Path) -> dict:
 def repeat_run(store: Store, args: argparse.Namespace) -> str:
     meta = _read(args.config)
     cfg = meta["config"]
-    detector = DetectionConfig(**cfg["detector"])
+    detector = DetectionConfig.from_snapshot(cfg["detector"])
+    if cfg["algorithms"] != ALGORITHMS:
+        raise ValueError("Algorithm versions changed. Repeat using the original version.")
+    filters = FilterConfig(**cfg["filter"])
     if meta["source"] == "synthetic":
         if cfg["renderer"] != RENDERER:
             raise ValueError("Renderer version mismatch. Use the recorded version.")
@@ -78,6 +108,7 @@ def repeat_run(store: Store, args: argparse.Namespace) -> str:
             store,
             Sequence(**cfg["sequence"]),
             detector=detector,
+            filters=filters,
             tolerance_ms=cfg["tolerance_ms"],
             group=cfg.get("group"),
         )
@@ -85,19 +116,84 @@ def repeat_run(store: Store, args: argparse.Namespace) -> str:
         raise ValueError("Supply the original --video. Its digest must match the run.")
     if cfg.get("annotation_id") != (file_id(args.labels) if args.labels else None):
         raise ValueError("Supply the original --labels matching the run.")
-    return video_run(store, args.video, detector=detector, labels=args.labels)
+    mapping = Calibration.restore(cfg["calibration"]) if cfg.get("calibration") else None
+    return video_run(
+        store,
+        args.video,
+        detector=detector,
+        labels=args.labels,
+        filters=filters,
+        calibration=mapping,
+        setup_id=mapping.setup_id if mapping else None,
+    )
+
+
+def calibrate(args, home: Path) -> int:
+    from .board import calibrate_board, print_board, synthetic_board
+
+    if args.print_board:
+        print_board(args.print_board)
+        print(args.print_board)
+        return 0
+    if args.synthetic:
+        result = calibrate_board(synthetic_board(), "synthetic-board-v1", args.threshold_mm)
+    elif args.points:
+        pairs = _read(args.points)
+        result = fit_plane(
+            pairs["fit"],
+            pairs["checks"],
+            pairs["width"],
+            pairs["height"],
+            args.setup_id or pairs.get("setup_id"),
+            args.threshold_mm,
+        )
+    else:
+        if not args.setup_id:
+            raise ValueError("Identify this installation using --setup-id")
+        result = calibrate_board(cv2.imread(str(args.image)), args.setup_id, args.threshold_mm)
+    path = args.out or home / "calibration" / (result.calibration_id + ".json")
+    result.save(path)
+    print(path)
+    print(
+        f"{len(result.fit)} controls, {len(result.checks)} independent checks, "
+        f"RMSE {result.check_rmse_mm:.4f} mm, maximum {result.max_error_mm:.4f} mm"
+    )
+    return 0
 
 
 def execute(args: argparse.Namespace) -> int:
     cv2.setNumThreads(1)
     home = args.home.expanduser()
     db = home / "vista.sqlite3"
+    if args.task == "association":
+        from uuid import uuid4
+
+        from .association import challenge
+        from .study import association_pdf
+
+        base, extension = _read(args.config), _read(args.extension)
+        out = home / "association" / uuid4().hex
+        frame = challenge(base, extension, args.split)
+        out.mkdir(parents=True, exist_ok=False)
+        frame.to_csv(out / "association.csv", index=False, lineterminator="\n")
+        association_pdf(frame, extension, base, out / "association.pdf", args.split)
+        print(out)
+        return 0
+    if args.task == "calibrate":
+        return calibrate(args, home)
     if args.task == "ui":
         from .server import serve
 
         serve(db, args.port, not args.no_browser)
         return 0
     with Store(db) as store:
+        if args.task == "benchmark":
+            from .benchmark import benchmark
+
+            print(
+                benchmark(store, _read(args.config), home / "benchmarks", args.split, args.resume)
+            )
+            return 0
         if args.task == "summary":
             print(json.dumps(store.group_metrics(), indent=2))
             return 0
@@ -113,7 +209,15 @@ def execute(args: argparse.Namespace) -> int:
                 spec = Sequence(args.scene, args.seed, args.frames, args.fps)
                 rid = synthetic_run(store, spec, detector=detector)
             else:
-                rid = video_run(store, args.video, labels=args.labels, detector=detector)
+                mapping = Calibration.load(args.calibration) if args.calibration else None
+                rid = video_run(
+                    store,
+                    args.video,
+                    labels=args.labels,
+                    detector=detector,
+                    calibration=mapping,
+                    setup_id=args.setup_id,
+                )
         elif args.task == "repeat":
             rid = repeat_run(store, args)
         else:
