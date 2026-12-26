@@ -26,6 +26,8 @@ def test_pdf_identity_and_palette():
         "Calibration-Target": 1,
         "Hand-Simulation": 5,
         "Experiment": 4,
+        "Demonstration": 2,
+        "Research-Collection": 31,
     }
     for art, count in required.items():
         pdf = PdfReader(PDF / ("VISTA-Lab-" + art + ".pdf"))
@@ -33,7 +35,7 @@ def test_pdf_identity_and_palette():
         for page in pdf.pages:
             content = page.extract_text()
             assert "VISTA Lab" in content
-            assert set(c for c in content if ord(c) > 127) <= set("ΔᵢΣ√²")
+            assert set(c for c in content if ord(c) > 127) <= set("ΔᵢΣ√²–")
             assert not any(
                 bad in content
                 for bad in ["/workspace/", "localhost", "VISTA-DEV-001", "�", "undefined", "NaN"]

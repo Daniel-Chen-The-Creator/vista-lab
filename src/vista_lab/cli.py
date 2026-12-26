@@ -211,6 +211,21 @@ def execute(args: argparse.Namespace) -> int:
         frame = challenge(base, extension, args.split)
         out.mkdir(parents=True, exist_ok=False)
         frame.to_csv(out / "association.csv", index=False, lineterminator="\n")
+        (out / "protocol.json").write_text(
+            json.dumps(
+                {
+                    "base": base,
+                    "extension": extension,
+                    "split": args.split,
+                    "app_version": __version__,
+                    "renderer": RENDERER,
+                },
+                indent=2,
+                allow_nan=False,
+            )
+            + "\n",
+            encoding="utf-8",
+        )
         association_pdf(frame, extension, base, out / "association.pdf", args.split)
         print(out)
         return 0

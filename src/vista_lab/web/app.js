@@ -449,7 +449,10 @@ function setCamera(enabled) {
     "export",
   ])
     $(id).disabled = enabled;
-  $("new").textContent = enabled ? "Stop camera" : "New run";
+  $("newCaption").textContent = enabled ? "Stop camera" : "New run";
+  $("resetTrack").hidden = !enabled;
+  $("pdf").hidden = $("export").hidden = enabled;
+  icon($("new").firstElementChild, enabled ? "close" : "add");
   $("connection").textContent = enabled ? "Camera · live" : "Local session";
   $("runLabel").textContent = enabled ? "LIVE · UNSAVED" : "EXPERIMENT";
   $("runs").hidden = enabled;
@@ -460,6 +463,10 @@ async function stream(token, initial) {
     const d = initial || (await post("camera/frame", { token }));
     if (token !== cameraToken) return;
     if (!initial) {
+      if (d.frame.generation !== run.frames.at(-1)?.generation) {
+        cache.clear();
+        run.frames = [];
+      }
       run.frames.push(d.frame);
       if (run.frames.length > 90) run.frames.shift();
       position = run.frames.length - 1;
@@ -812,6 +819,15 @@ function bind() {
     stopHand();
     setOptions();
     $("setup").showModal();
+  };
+  $("resetTrack").onclick = async () => {
+    if (!cameraToken) return;
+    try {
+      await post("camera/reset", { token: cameraToken });
+      notify("Tracking history reset. The source clock continues.");
+    } catch (e) {
+      notify(e.message);
+    }
   };
   $("close").onclick = () => $("setup").close();
   $("kind").onchange = setOptions;

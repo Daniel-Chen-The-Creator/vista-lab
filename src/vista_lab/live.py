@@ -31,6 +31,7 @@ class LiveCamera:
                 self.processor = Processor("monotonic", device.fps, config, device.assumed_fps)
                 self.frames = device.frames()
                 self.session = token_hex(16)
+                self.generation = 0
                 first = self._frame()
                 meta = {
                     "source": "camera",
@@ -62,6 +63,7 @@ class LiveCamera:
         self.height, self.width = image.shape[:2]
         result = frame_record(self.processor.step(image, t))
         result["image"] = picture(image)
+        result["generation"] = self.generation
         self.last = monotonic()
         return result
 
@@ -74,6 +76,15 @@ class LiveCamera:
             except BaseException:
                 self._release()
                 raise
+
+    def reset(self, session: str) -> dict:
+        """Discard target history and retain the live device and monotonic clock."""
+        with self.lock:
+            if not session or session != self.session:
+                raise SourceError("Camera session expired. Start another live view.")
+            self.processor.reset()
+            self.generation += 1
+            return {"generation": self.generation}
 
     def _monitor(self, session):
         from time import sleep

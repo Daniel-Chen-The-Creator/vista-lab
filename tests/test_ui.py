@@ -81,6 +81,12 @@ def test_idle_release(monkeypatch):
     with pytest.raises(SourceError, match="Another"):
         device.start(0, DetectionConfig())
     assert device.frame(live["token"])["frame"]["idx"] == 1
+    assert device.reset(live["token"])["generation"] == 1
+    fresh = device.frame(live["token"])["frame"]
+    assert fresh["idx"] == 2 and fresh["generation"] == 1
+    with pytest.raises(SourceError):
+        device.reset("unrelated-device")
+
     until = time.monotonic() + 2
     while not mock.released and time.monotonic() < until:
         time.sleep(0.01)
@@ -220,6 +226,9 @@ def test_camera_consent_and_stop(app, browser, monkeypatch):
     expect(p.locator("#frameIndex")).to_contain_text("LIVE")
     assert p.inner_text("#err") == "N/A"
     assert p.locator("#export").is_disabled()
+    p.click("#resetTrack")
+    expect(p.locator("#notice")).to_contain_text("Tracking history reset")
+    assert len(devices) == 1 and not devices[0].released
     p.click("#new")
     expect(p.locator("#frameIndex")).to_contain_text("/")
     assert len(devices) == 1 and devices[0].released
@@ -283,3 +292,37 @@ def test_hand_zip_gate_and_separate_clocks(app, browser, tmp_path):
     expect(page.locator("#seek")).to_have_value("97")
     page.close()
     assert not errors
+
+
+def test_annotated_file_preview_and_private_download(app, tmp_path):
+    import io
+
+    file = tmp_path / "ephemeral-user-video.avi"
+    writer = cv2.VideoWriter(str(file), cv2.VideoWriter_fourcc(*"MJPG"), 25, (160, 120))
+    for i in range(10):
+        im = np.zeros((120, 160, 3), np.uint8)
+        cv2.circle(im, (30 + i, 55), 13, (0, 128, 255), -1)
+        writer.write(im)
+    writer.release()
+    clip = file.read_bytes()
+    labels = b"frame_index,x_px,y_px,visible\n0,30,55,1\n1,31,55,1\n"
+    headers = {"X-Video-Bytes": str(len(clip)), "X-Vista-Lab": "workbench"}
+    run_id = fetch(app, "video", data=clip + labels, headers=headers)["run_id"]
+    assert not list(tmp_path.rglob("input.video"))
+    result = fetch(app, "run/" + run_id)
+    assert result["meta"]["source"] == "video" and len(result["frames"]) == 10
+    assert "image" in result["frames"][0]
+    assert result["metrics"]["raw"]["rmse_px"]["n"] == 2
+    with (
+        urlopen(app.url + "/api/download/" + run_id + ".zip", timeout=15) as reply,
+        ZipFile(io.BytesIO(reply.read())) as archive,
+    ):
+        assert b"data:image/jpeg" not in archive.read("replay.html")
+        assert all(file.name.encode() not in archive.read(name) for name in archive.namelist())
+        assert "input.video" not in archive.namelist()
+    with app.cache_lock:
+        app.cache.clear()
+    assert "image" not in fetch(app, "run/" + run_id)["frames"][0]
+    with pytest.raises(HTTPError) as error:
+        fetch(app, "video", data=b"broken", headers=headers)
+    assert error.value.code == 400

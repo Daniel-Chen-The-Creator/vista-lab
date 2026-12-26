@@ -210,6 +210,8 @@ class Handler(BaseHTTPRequestHandler):
             return self.json(device.start(body["index"], DetectionConfig(**body["detector"])))
         if path == "/api/camera/frame":
             return self.json(device.frame(body["token"]))
+        if path == "/api/camera/reset":
+            return self.json(device.reset(body["token"]))
         if path == "/api/camera/stop":
             device.stop(body["token"])
             return self.json({"status": "stopped"})
