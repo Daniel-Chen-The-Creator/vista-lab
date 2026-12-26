@@ -2,7 +2,7 @@
 
 **Vision-based Intelligent Sensing, Tracking and Analysis**
 
-[Research plan](output/pdf/VISTA-Lab-Research-Plan.pdf) · [Research collection](output/pdf/VISTA-Lab-Research-Collection.pdf) · [Download the offline replay](https://github.com/Daniel-Chen-The-Creator/vista-lab/raw/refs/heads/main/examples/VISTA-Lab-Replay.html) · [中文快速上手](docs/quickstart-zh.md)
+[Installation & Run Guide (PDF)](output/pdf/VISTA-Lab-Installation-and-Run-Guide.pdf) · [Research plan](output/pdf/VISTA-Lab-Research-Plan.pdf) · [Research collection](output/pdf/VISTA-Lab-Research-Collection.pdf) · [Download the offline replay](https://github.com/Daniel-Chen-The-Creator/vista-lab/raw/refs/heads/main/examples/VISTA-Lab-Replay.html) · [中文快速上手](docs/quickstart-zh.md)
 
 How much jitter does smoothing remove, and how much delay does it introduce at a turn? VISTA Lab follows one distinctly coloured disc from image pixels, compares three causal estimators on identical detections and records a simulated grasp intent. The workbench runs locally with no camera, GPU, simulator or internet connection required after installation.
 
@@ -13,6 +13,8 @@ How much jitter does smoothing remove, and how much delay does it introduce at a
 For a demonstration with no installation, download [VISTA-Lab-Replay.html](examples/VISTA-Lab-Replay.html) and open the saved file in a browser. The file contains the synthetic frames, estimator data and a five-finger simulation fixture. It supports seeking, comparisons and a trajectory CSV download. Use the Python workbench below to record new experiments, import data and export PDF reports.
 
 ## Install the workbench
+
+The [illustrated installation and run guide](output/pdf/VISTA-Lab-Installation-and-Run-Guide.pdf) covers the Mac setup step by step. Open page 2 for the stand-alone replay, page 3 for a new installation or page 14 for restart instructions and troubleshooting.
 
 Use CPython 3.11. On macOS, open Terminal in the unpacked project directory. If using Git, first run `git clone https://github.com/Daniel-Chen-The-Creator/vista-lab.git` and `cd vista-lab`.
 
@@ -83,6 +85,7 @@ The independent clean regression detected all 150 centres with 0.407 px radial R
 
 | Document | Contents |
 | --- | --- |
+| [Installation & Run Guide · 14 pages](output/pdf/VISTA-Lab-Installation-and-Run-Guide.pdf) | Standalone manual for version 4.0.0 with a linked contents page, offline setup and worked examples |
 | [Research collection · 31 pages](output/pdf/VISTA-Lab-Research-Collection.pdf) | Six bookmarked English documents |
 | [Research plan](output/pdf/VISTA-Lab-Research-Plan.pdf) | Hypotheses, architecture and original experimental design |
 | [Tracking study](output/pdf/VISTA-Lab-Tracking-Study.pdf) | Paired errors, uncertainty, recovery, prediction and failures, with [tables](examples/benchmark/) |

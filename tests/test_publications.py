@@ -1,12 +1,14 @@
 """Regression checks for the public evidence and its link to report values."""
 
 import json
+import shlex
 from pathlib import Path
 
 import pandas as pd
 from pypdf import PdfReader
 from pypdf.generic import ContentStream
 
+from vista_lab.cli import parser
 from vista_lab.db import Store
 from vista_lab.hand.evaluation import challenge_gate, evaluate_batch
 from vista_lab.hand.files import read_pair
@@ -28,6 +30,7 @@ def test_pdf_identity_and_palette():
         "Experiment": 4,
         "Demonstration": 2,
         "Research-Collection": 31,
+        "Installation-and-Run-Guide": 14,
     }
     for art, count in required.items():
         pdf = PdfReader(PDF / ("VISTA-Lab-" + art + ".pdf"))
@@ -90,3 +93,53 @@ def test_frozen_study_tables_and_paper():
     followup = PdfReader(PDF / "VISTA-Lab-Association-Study.pdf")
     assert len(pairs) == 20
     assert f"{pairs.delta_px.mean():.3f}" in followup.pages[0].extract_text()
+
+
+def test_installation_guide_links_and_commands():
+    """Keep the standalone guide usable after future document and CLI edits."""
+    manual = PdfReader(PDF / "VISTA-Lab-Installation-and-Run-Guide.pdf")
+    count = len(manual.pages)
+    assert [manual.get_destination_page_number(k) for k in manual.outline] == list(range(count))
+    destinations = []
+    external = set()
+    commands = set()
+    cli = parser()
+    prefix = "python -m vista_lab "
+    for page_idx, page in enumerate(manual.pages):
+        for entry in page.get("/Annots", []):
+            link = entry.get_object()
+            assert link["/Subtype"] == "/Link"
+            if "/Dest" in link:
+                target = manual.get_page_number(link["/Dest"][0].get_object())
+                destinations.append((page_idx, target))
+            else:
+                assert link["/A"]["/S"] == "/URI"
+                uri = link["/A"]["/URI"]
+                assert uri.startswith("https://")
+                external.add(uri)
+        for line in page.extract_text().splitlines():
+            if line.startswith(prefix) and line != prefix + "--version":
+                # Parse only. No shell, camera, server or network call is needed.
+                args = cli.parse_args(shlex.split(line.removeprefix(prefix)))
+                commands.add(args.task)
+    assert {target for source, target in destinations if source == 0} == set(range(1, count))
+    assert all((source, 0) in destinations for source in range(1, count))
+    assert {u.rsplit("/", 1)[-1] for u in external} >= {
+        "v4.0.0.zip",
+        "VISTA-Lab-Replay.html",
+        "VISTA-Lab-Synthetic-Hand.zip",
+        "VISTA-Lab-Calibration-Target.pdf",
+    }
+    assert {
+        "ui",
+        "demo",
+        "audit",
+        "report",
+        "analyze",
+        "calibrate",
+        "benchmark",
+        "association",
+        "repeat",
+        "validate-events",
+        "hand-demo",
+    } <= commands

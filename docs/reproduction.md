@@ -1,5 +1,7 @@
 # Reproduction and offline installation
 
+The [standalone installation and run guide](../output/pdf/VISTA-Lab-Installation-and-Run-Guide.pdf) walks through the tagged 4.0.0 release on macOS. See page 12 for expected results and page 13 for the two-computer offline procedure.
+
 ## Installation with local wheels
 
 Use a networked machine with the **same operating system, architecture and CPython 3.11** as the target to prepare the wheels. Use the unpacked project root as the working directory. Store downloaded packages outside the repository.
@@ -64,17 +66,18 @@ To include the full external regression, set `VISTA_HANDSIM` to the directory or
 
 ## Rebuild the documents
 
-The following commands rebuild the original plan, separate presentation guide, printable target and hand study. The hand script reads the pinned public aggregates by default. It needs the cited pair of public CSVs only when the optional `--reference` argument is supplied.
+The following commands rebuild the original plan, installation manual, presentation guide, printable target and hand study. The hand script reads the pinned public aggregates by default. It needs the cited pair of public CSVs only when the optional `--reference` argument is supplied.
 
 ```sh
 python scripts/build_plan.py
+python scripts/build_install_guide.py
 python scripts/build_demo_guide.py
 python scripts/build_hand_study.py
 python -m vista_lab calibrate --print-board output/pdf/VISTA-Lab-Calibration-Target.pdf
 python scripts/collect_reports.py
 ```
 
-The collection script binds the current six source documents with bookmarks and retains their page numbering. The calibration target is a separate print accessory. The benchmark, association and individual reports are created with the numerical outputs of their respective commands. New runs write into unique local result directories so that the published experimental record is preserved.
+The collection script binds the current six source documents with bookmarks and retains their page numbering. The installation manual and the printable calibration target remain separate downloads. The benchmark, association and individual reports are created with the numerical outputs of their respective commands. New runs write into unique local result directories so that the published experimental record is preserved.
 
 ## Interpretation
 

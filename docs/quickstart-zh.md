@@ -8,6 +8,8 @@
 
 ## 在 Mac 上安装
 
+[英文安装与运行指南 PDF](../output/pdf/VISTA-Lab-Installation-and-Run-Guide.pdf) 共 14 页，可点击封面目录跳转。首次安装从第 3 页开始，离线安装看第 13 页，重新启动及常见故障看第 14 页。
+
 建议使用 Python 3.11。打开「终端」，输入 `python3.11 --version` 检查。如果提示找不到命令，请先从 [Python 官方下载页](https://www.python.org/downloads/macos/) 安装适合你的版本。不要修改 macOS 系统自带的 Python。
 
 已有源码 ZIP 时，解压后在终端输入 `cd` 和一个空格，把包含 `pyproject.toml` 的文件夹拖入终端，按回车。如果从 GitHub 克隆，执行下面两行即可进入目录。
