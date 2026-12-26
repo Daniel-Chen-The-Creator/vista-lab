@@ -120,25 +120,13 @@ class Handler(BaseHTTPRequestHandler):
                 return
             try:
                 with Store(self.server.database) as store:
-                    if path.startswith("/api/studio/"):
-                        return studio.post(self, store, path)
-                    if path == "/api/demo":
-                        obj = self.read_json()
-                        spec = Sequence(scene=obj["scene"], seed=obj["seed"])
-                        rid = synthetic_run(
-                            store,
-                            spec,
-                            detector=DetectionConfig(**obj["detector"]),
-                            zone=ZoneConfig(**obj["zone"]) if obj.get("zone") else None,
-                        )
-                        return self.json({"run_id": rid})
-                    if path == "/api/hand/import":
-                        pair = read_zip(BytesIO(self.read_body(64 << 20)))
-                        return self.json(import_pair(store, pair))
-                    if path == "/api/video":
-                        return self.video_route(store)
+                    payload = self._write(store, path)
             finally:
                 self.server.writer.release()
+            # A browser can submit its next request immediately after the response.
+            # Finish and release the write transaction before publishing its result.
+            if payload is not None:
+                return self.json(payload)
         else:
             if path == "/api/hand/batch/fixture":
                 return self.json(fixture())
@@ -168,6 +156,26 @@ class Handler(BaseHTTPRequestHandler):
                 if match:
                     return self.download(store, match[1], match[2])
         self.json({"error": "Unknown workbench request."}, 404)
+
+    def _write(self, store, path):
+        if path.startswith("/api/studio/"):
+            return studio.post(self, store, path)
+        if path == "/api/demo":
+            obj = self.read_json()
+            spec = Sequence(scene=obj["scene"], seed=obj["seed"])
+            rid = synthetic_run(
+                store,
+                spec,
+                detector=DetectionConfig(**obj["detector"]),
+                zone=ZoneConfig(**obj["zone"]) if obj.get("zone") else None,
+            )
+            return {"run_id": rid}
+        if path == "/api/hand/import":
+            pair = read_zip(BytesIO(self.read_body(64 << 20)))
+            return import_pair(store, pair)
+        if path == "/api/video":
+            return self.video_route(store)
+        return None
 
     def read_body(self, limit: int):
         length = int(self.headers.get("Content-Length", "0"))
@@ -212,7 +220,7 @@ class Handler(BaseHTTPRequestHandler):
             self.server.cache[rid] = previews
             while len(self.server.cache) > 2:
                 self.server.cache.popitem(last=False)
-        self.json({"run_id": rid})
+        return {"run_id": rid}
 
     def camera_route(self, path, body):
         device = self.server.camera

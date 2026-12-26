@@ -114,3 +114,4 @@ python -m vista_lab analyze --video clip.mov --calibration results/desk.json --s
 
 1. **Video labels** 打开本地视频，暂停后点选目标中心，用 H 标记遮挡，方向键逐帧移动。**Save draft** 保存草稿，**Score labels** 计算误差并导出。可先用 **Use practice labels** 检查流程。
 2. **Multi-target** 打开多个同色标记物的视频，选择编号、拖动时间条或点击 **Next interruption**。实线表示测量值，虚线表示预测值。在 **Scoring with labels** 导入含 `target_id` 的 CSV 后点击 **Run again**，即可计算 IDF1 和换号次数。
+3. **Sync replay** 把视频、仿真指令和 ADC 读数放在同一条时间轴上。默认将视频第 99 帧映射到仿真周期起点。点击 **Change sources or mapping** 可导入 HandSim ZIP、选择模式与周期，调整时间锚点、速率和误差容限。这里的同步关系由使用者设定，无法测量真实硬件延迟。

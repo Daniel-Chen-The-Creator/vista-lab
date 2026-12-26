@@ -9,11 +9,14 @@ from tempfile import TemporaryDirectory
 
 from ..annotations import read_labels
 from ..db import Store, encode
+from ..hand.files import read_pair
+from ..hand.importer import import_pair
 from ..model import DetectionConfig
-from ..run import video_run
+from ..run import synthetic_run, video_run
 from .core import MODES, Study
 from .multi import TrackConfig, run_multi
 from .review import demo_clip, evaluate
+from .sync import Clock, synchronize
 
 
 def register(sub):
@@ -33,6 +36,29 @@ def register(sub):
     multi.add_argument("--coast-ms", type=float, default=400.0)
     multi.add_argument("--max-tracks", type=int, default=12)
     multi.add_argument("--radius", type=float, default=10.0, help="Evaluation gate in pixels")
+
+    sync = sub.add_parser(
+        "sync", help="Construct a time mapping between vision and a recorded hand cycle"
+    )
+    vision = sync.add_mutually_exclusive_group(required=True)
+    vision.add_argument("--example", action="store_true")
+    vision.add_argument("--run", help="Stored visual run ID or latest")
+    vision.add_argument("--video", type=Path, help="New local video")
+    hand = sync.add_mutually_exclusive_group()
+    hand.add_argument("--batch", help="Previously imported HandSim batch ID")
+    hand.add_argument("--hand", type=Path, help="HandSim ZIP or directory")
+    sync.add_argument("--mode", choices=["M0", "M1"], default="M1")
+    sync.add_argument("--cycle", type=int)
+    sync.add_argument(
+        "--anchor", type=int, help="Video frame at the anchor, default first intent or frame zero"
+    )
+    sync.add_argument("--offset-ms", type=float, default=0.0, help="Cycle time at the anchor")
+    sync.add_argument(
+        "--rate", type=float, default=1.0, help="Hand milliseconds per visual millisecond"
+    )
+    sync.add_argument("--tolerance-ms", type=float, default=17.0)
+    sync.add_argument("--second-frame", type=int)
+    sync.add_argument("--second-ms", type=float)
 
 
 def detector(path: Path | None):
@@ -67,6 +93,26 @@ def compute(args: argparse.Namespace, store: Store) -> Study:
             detector=detector(args.detector),
             options=TrackConfig(args.coast_ms, args.max_tracks, args.radius),
             labels=args.labels.read_text(encoding="utf-8-sig") if args.labels else None,
+        )
+    if args.task == "sync":
+        rid = (
+            synthetic_run(store)
+            if args.example
+            else video_run(store, args.video)
+            if args.video
+            else args.run
+        )
+        batch = import_pair(store, read_pair(args.hand))["batch_id"] if args.hand else args.batch
+        clock = Clock(
+            args.anchor,
+            args.offset_ms,
+            args.rate,
+            args.tolerance_ms,
+            args.second_frame,
+            args.second_ms,
+        )
+        return synchronize(
+            store, store.load(rid), batch_id=batch, mode=args.mode, cycle=args.cycle, clock=clock
         )
     raise ValueError("Unknown research mode")
 

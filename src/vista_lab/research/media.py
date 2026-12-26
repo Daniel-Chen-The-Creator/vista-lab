@@ -58,3 +58,7 @@ class Memory:
                 raise ValueError("Preview expired. Reopen the source to restore the frames.")
             self.videos.move_to_end(key)
             return video.frames[i]
+
+    def contains(self, key, length):
+        with self.lock:
+            return key in self.videos and len(self.videos[key].frames) == length

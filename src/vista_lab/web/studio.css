@@ -492,3 +492,52 @@ a.brand {
 #studio .tag {
   white-space: normal;
 }
+#studio .syncSplit {
+  grid-template-columns: minmax(0, 1fr) 348px;
+}
+#studio .syncSplit #syncQuantity {
+  width: auto;
+  max-width: 60%;
+}
+#studio .simTrack {
+  background: #e9eff5;
+  height: 7px;
+  border-radius: 9px;
+  overflow: hidden;
+  margin: 5px 0 3px;
+}
+#studio .simTrack span {
+  display: block;
+  height: 100%;
+  border-radius: 9px;
+}
+#studio .simState {
+  font-size: 11.5px;
+  color: #53657a;
+  overflow-wrap: anywhere;
+}
+#studio .fingerName {
+  font-size: 13px;
+  font-weight: 620;
+}
+#studio #syncBars {
+  gap: 13px;
+}
+#studio .syncOptions {
+  gap: 24px;
+}
+#studio .syncOptions .stack {
+  align-content: start;
+}
+#studio .syncOptions .tools {
+  margin-bottom: 0;
+}
+#studio #syncLine {
+  margin: 6px 0;
+}
+@media (max-width: 920px) {
+  #studio .syncSplit,
+  #studio .syncOptions {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

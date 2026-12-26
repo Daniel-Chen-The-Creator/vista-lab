@@ -4,18 +4,23 @@ from __future__ import annotations
 
 import json
 import re
+from io import BytesIO
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from uuid import uuid4
 
 from ..exports import zip_export
+from ..hand.files import read_zip
+from ..hand.importer import import_pair
 from ..model import DetectionConfig
 from ..replay import WEB
 from ..run import video_run
+from ..synthetic import RENDERER, Sequence, Synthetic
 from .core import history, manifest
 from .media import MAX_BYTES, Preview
 from .multi import TrackConfig, run_multi
 from .review import as_rows, csv_labels, demo_clip, draft, evaluate, read_rows
+from .sync import Clock, catalog, synchronize
 
 
 def studio_page():
@@ -27,13 +32,16 @@ def studio_page():
     return (
         template.replace("<!--MARK-->", joined(["mark.svg"]))
         .replace("/*STYLE*/", joined(["style.css", "studio.css"]))
-        .replace("/*SCRIPT*/", joined(["studio.js", "studio-review.js", "studio-multi.js"]))
+        .replace(
+            "/*SCRIPT*/",
+            joined(["studio.js", "studio-review.js", "studio-multi.js", "studio-sync.js"]),
+        )
     ).encode()
 
 
 def saved(api, study, **temporary):
     directory = study.save(api.server.database.parent)
-    return api.json({**manifest(directory), "detail": study.detail, **temporary})
+    return {**manifest(directory), "detail": study.detail, **temporary}
 
 
 def result_file(api, folder, name):
@@ -150,18 +158,16 @@ def open_video(api, store, example):
     exp = store.load(rid)
     if example:
         api.server.practice_id = exp.meta["input_id"]
-    return api.json(
-        dict(
-            run_id=rid,
-            width=exp.meta["width"],
-            height=exp.meta["height"],
-            frames=[
-                dict(t=s.observation.stamp.t_ms, x=s.estimates["raw"].x, y=s.estimates["raw"].y)
-                for s in exp.samples
-            ],
-            draft=draft(store, exp.meta),
-            practice=as_rows(sample),
-        )
+    return dict(
+        run_id=rid,
+        width=exp.meta["width"],
+        height=exp.meta["height"],
+        frames=[
+            dict(t=s.observation.stamp.t_ms, x=s.estimates["raw"].x, y=s.estimates["raw"].y)
+            for s in exp.samples
+        ],
+        draft=draft(store, exp.meta),
+        practice=as_rows(sample),
     )
 
 
@@ -173,11 +179,9 @@ def review_route(api, store, action):
     if info["source"] != "video" or info["status"] != "complete":
         raise ValueError("Open a complete recording.")
     if action == "draft":
-        return api.json(draft(store, info, obj))
+        return draft(store, info, obj)
     if action == "parse":
-        return api.json(
-            as_rows(csv_labels(obj["csv"], info["width"], info["height"], info["frame_count"]))
-        )
+        return as_rows(csv_labels(obj["csv"], info["width"], info["height"], info["frame_count"]))
     if action == "score":
         exp = store.load(info["run_id"])
         study = evaluate(
@@ -193,9 +197,55 @@ def review_route(api, store, action):
     raise ValueError("Unknown review action")
 
 
+def sync_route(api, store, action):
+    if action == "sources":
+        api.read_json()
+        return catalog(store)
+    if action == "import":
+        batch = import_pair(store, read_zip(BytesIO(api.read_body(64 << 20))))
+        return dict(batch_id=batch["batch_id"], **catalog(store))
+    if action != "align":
+        raise ValueError("Unknown synchronization request")
+    cfg = api.read_json()
+    exp = store.load(cfg["run_id"])
+    meta = exp.meta
+    if len(exp.samples) > 12000:
+        raise ValueError("For long recordings use the sync command.")
+    study = synchronize(
+        store,
+        exp,
+        batch_id=cfg["batch_id"],
+        mode=cfg["mode"],
+        cycle=cfg["cycle"],
+        clock=Clock(**cfg["clock"]),
+    )
+    rid = meta["run_id"]
+    cached = api.server.memory.contains(rid, len(exp.samples))
+    if (
+        not cached
+        and meta["source"] == "synthetic"
+        and meta["config"].get("renderer") == RENDERER
+        and len(exp.samples) <= 3600
+    ):
+        synthetic = Synthetic(Sequence(**meta["config"]["sequence"]))
+        preview = Preview()
+        try:
+            for image, _ in synthetic.frames():
+                preview.append(image)
+        except ValueError:
+            # Even when a source exceeds the preview budget its trajectory is usable.
+            pass
+        else:
+            api.server.memory.put(rid, preview)
+            cached = True
+    return saved(api, study, preview=rid if cached else None)
+
+
 def post(api, store, path):
     if path.startswith("/api/studio/review/"):
         return review_route(api, store, path.rsplit("/", 1)[1])
     if path in ("/api/studio/multi/example", "/api/studio/multi/open"):
         return multi_route(api, store, path.endswith("/example"))
+    if path.startswith("/api/studio/sync/"):
+        return sync_route(api, store, path.rsplit("/", 1)[1])
     raise ValueError("Unknown research mode")

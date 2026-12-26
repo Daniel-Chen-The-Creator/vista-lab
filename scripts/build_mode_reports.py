@@ -11,7 +11,10 @@ from vista_lab.research.commands import compute
 from vista_lab.research.core import rows_csv
 
 ROOT = Path(__file__).resolve().parents[1]
-REPORTS = {"multi": ("Multi-Target", ["scores", "identities"])}
+REPORTS = {
+    "multi": ("Multi-Target", ["scores", "identities"]),
+    "sync": ("Synchronized-Replay", ["contacts", "fingers"]),
+}
 
 
 def build(mode):
@@ -21,6 +24,7 @@ def build(mode):
     dest = ROOT / "examples/research" / mode
     dest.mkdir(parents=True, exist_ok=True)
     results = {"configuration": study.configuration, "summary": study.summary}
+    results["configuration"].pop("run_id", None)  # Session-specific storage key
     (dest / "results.json").write_text(
         json.dumps(results, indent=2, allow_nan=False, sort_keys=True) + "\n", encoding="utf-8"
     )

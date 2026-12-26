@@ -17,7 +17,11 @@ from .. import __version__
 from ..db import encode, environment
 
 Rows = list[dict]
-MODES = {"review": "Video annotation", "multi": "Multi-target tracking"}
+MODES = {
+    "review": "Video annotation",
+    "multi": "Multi-target tracking",
+    "sync": "Synchronized replay",
+}
 KEY = re.compile("[0-9a-f]{32}")
 
 

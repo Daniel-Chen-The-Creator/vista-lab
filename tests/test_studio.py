@@ -119,3 +119,53 @@ def test_multi_interface(studio, tmp_path):
     page.click("#reviewTab")
     ready(page)
     expect(page.locator("#reviewCount")).to_have_text("0 / 120")
+
+
+@pytest.mark.browser
+def test_synchronized_replay(studio, tmp_path):
+    from pathlib import Path
+
+    from playwright.sync_api import expect
+
+    page, url = studio
+    page.goto(url + "sync")
+    ready(page)
+    expect(page.locator("#svIndex")).to_have_value("99")
+    expect(page.locator("#syncRule")).to_contain_text("90 of 210")
+    page.click("#svPrev")
+    expect(page.locator("#syncStatus")).to_have_text("0 of 5 fingers matched")
+    page.click("#syncFirst")
+    expect(page.locator("#svIndex")).to_have_value("99")
+    page.locator("#syncTable button").first.click()
+    expect(page.locator("#svIndex")).to_have_value("119")
+    page.select_option("#syncQuantity", "fsr_adc")
+    page.click("#syncEdit")
+    page.set_input_files(
+        "#syncZip", Path(__file__).parents[1] / "examples/VISTA-Lab-Synthetic-Hand.zip"
+    )
+    ready(page)
+    page.select_option("#syncMode", "M0")
+    page.select_option("#syncCycle", "2")
+    page.check("#syncPair")
+    page.fill("#syncFrame", "0")
+    page.fill("#syncEndFrame", "60")
+    page.fill("#syncEndTime", "1000")
+    page.click("#syncApply")
+    ready(page)
+    expect(page.locator("#syncModeName")).to_contain_text("M0")
+    expect(page.locator("#syncRule")).to_contain_text("0.5000")
+    expect(page.locator("#syncSummary")).to_contain_text("3000 ms")
+    expect(page.locator("#syncTable button")).to_have_count(0)
+    page.click("#syncEdit")
+    video = tmp_path / "sample.avi"
+    demo_clip(video)
+    page.set_input_files("#syncVideo", video)
+    ready(page)
+    page.fill("#syncOffset", "-10000")
+    page.click("#syncApply")
+    ready(page)
+    expect(page.locator("#syncType")).to_contain_text("Local video")
+    expect(page.locator("#syncFirst")).to_be_disabled()
+    expect(page.locator("#syncSummary")).to_contain_text("600 outside")
+    page.click("#syncEdit")
+    responsive(page)

@@ -68,3 +68,24 @@ python scripts/build_mode_reports.py --mode multi
 ```
 
 The [crossing study](../output/pdf/VISTA-Lab-Multi-Target.pdf) tests three rendered markers over 129 frames. Two indistinguishable discs overlap exactly at frame 64. **Reversal** exchanges the reference identities after the collision. Both physical histories generate the same frames. This counterfactual shows why identity metrics depend on the assumed motion. A trajectory crossing alone cannot establish which object emerged on each side. See the [reference values](../examples/research/multi/results.json).
+
+## 3. Synchronized replay
+
+1. In **Sync replay**, start with the 210-frame demonstration. Its first simulated intent at frame 99 (3,300 ms) maps to cycle time zero. The M1 fixture has 150 samples per finger at 20 ms intervals. The default 17 ms gate matches all five fingers on 90 video frames. At frame 98 the cycle has not begun. Use **First match** and **Go to anchor** to check both boundaries.
+2. Pause, step or scrub. The left canvas shows the original trajectory. The five bars show simulated commands in parts per thousand. Switch the graph to **Sensor (ADC)** or **Residual (ms)**. Click a point on the graph or a linked contact frame. Inspect the signed offset in the table. An unreported contact has no linked frame. A first HOLD is listed separately. Sensor counts have no calibrated force units.
+3. Open **Change sources or mapping**. Select a completed visual recording or use **Add video** for an orange marker. To adjust the detector first, open the video in **Video labels**, then refresh the source list. Expired or unavailable images fall back to a numerical trajectory. Imported recordings and the synthetic fixture keep distinct identifiers. Reopen the source to restore imagery.
+4. Select a batch or **Import HandSim ZIP**. Only the permitted summary and trace CSV pair is read. Select M0 or M1, then a cycle. A cycle's local zero is its first timestamp within the chosen batch and mode. The source timestamp stays in the alignment CSV. Each finger has its own ordered sample series.
+5. Choose an anchor frame, its local hand time (the offset), a rate and a tolerance. An empty frame selects the first simulated intent or frame zero. With visual time `v` in milliseconds, cycle time is `offset + (v - anchor_time) * rate`. **Derive rate from a second pair** fits the slope using a later frame and its cycle time. The two anchors must advance both clocks. Click **Apply mapping** to save a separate analysis. No event is sent to any hardware.
+6. Only times inside a finger's measured interval can match. Among samples within tolerance the nearest wins, with earlier samples preferred on ties. Consecutive frames may select the same sample. The signed residual is sample time minus mapped time. For contact rows it is mapped frame time minus the reported contact time. Timing gaps describe a chosen alignment between independent sources. They cannot establish physical delay or grasp success.
+7. Export the ZIP. `vision.csv` contains both timelines, `alignment.csv` contains each frame and finger pair with an explicit match status, `sample_usage.csv` counts the frames assigned to each recorded sample, and `fingers.csv` and `contacts.csv` provide summaries.
+
+```sh
+python -m vista_lab sync --example
+python -m vista_lab sync --example --mode M0 --cycle 2 --anchor 50 --offset-ms 200
+python -m vista_lab sync --example --anchor 99 --second-frame 159 --second-ms 2500
+python -m vista_lab sync --run latest --hand examples/VISTA-Lab-Synthetic-Hand.zip --mode M1
+python -m vista_lab sync --video clip.mp4 --anchor 0 --tolerance-ms 12
+python scripts/build_mode_reports.py --mode sync
+```
+
+See the [synchronization study](../output/pdf/VISTA-Lab-Synchronized-Replay.pdf) and [example contact offsets](../examples/research/sync/contacts.csv). The bundled fixture is synthetic. Its source and cycle times are independent of the larger optional HandSim reference.

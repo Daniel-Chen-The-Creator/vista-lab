@@ -267,6 +267,138 @@ const Studio = (() => {
     canvas.style.maxWidth =
       "min(100%, " + (w / h) * 55 + "svh, " + (w / h) * 525 + "px)";
   }
+  // Draw numeric series on a common sample axis and retain gaps for absent readings.
+  function chart(
+    canvas,
+    data,
+    { index, anchor, move, label = "Frame", unit = "", origin = 0 } = {},
+  ) {
+    const cols = data[0]?.values.length ?? 0;
+    if (!cols || !canvas.clientWidth) return;
+    const ctx = canvas.getContext("2d");
+    const W = canvas.clientWidth,
+      H = canvas.clientHeight,
+      ratio = Math.min(3, window.devicePixelRatio || 1);
+    if (
+      canvas.width !== Math.round(W * ratio) ||
+      canvas.height !== Math.round(H * ratio)
+    ) {
+      canvas.width = Math.round(W * ratio);
+      canvas.height = Math.round(H * ratio);
+    }
+    ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+    ctx.clearRect(0, 0, W, H);
+    let lo = Infinity,
+      hi = -Infinity;
+    for (const line of data)
+      for (const v of line.values)
+        if (Number.isFinite(v)) {
+          lo = Math.min(lo, v);
+          hi = Math.max(hi, v);
+        }
+    if (!Number.isFinite(lo)) {
+      ctx.fillStyle = "#5c7086";
+      ctx.textAlign = "center";
+      ctx.font = "13px system-ui";
+      ctx.fillText("No matching samples", W / 2, H / 2);
+      return;
+    }
+    if (origin != null) {
+      lo = Math.min(lo, origin);
+      hi = Math.max(hi, origin);
+    }
+    if (hi === lo) {
+      lo -= 1;
+      hi += 1;
+    }
+    const left = 52,
+      right = W - 18,
+      top = 17,
+      bottom = H - 27;
+    const x = (j) => left + ((right - left) * j) / Math.max(1, cols - 1);
+    const y = (v) => top + ((hi - v) / (hi - lo)) * (bottom - top);
+    const rule = (a, b, c, d, colour, width = 1) => {
+      ctx.beginPath();
+      ctx.strokeStyle = colour;
+      ctx.lineWidth = width;
+      ctx.moveTo(a, b);
+      ctx.lineTo(c, d);
+      ctx.stroke();
+    };
+    ctx.font = "11px system-ui";
+    ctx.textAlign = "right";
+    ctx.fillStyle = "#57677c";
+    for (let k = 0; k < 3; k++) {
+      const v = lo + ((hi - lo) * k) / 2;
+      rule(left, y(v), right, y(v), "#dbe4ee");
+      ctx.fillText(Number(v.toPrecision(4)) + unit, left - 7, y(v) + 4, 45);
+    }
+    ctx.textAlign = "center";
+    const count = W < 500 ? 2 : 4;
+    for (let j = 0; j <= count; j++) {
+      const k = Math.round((j * (cols - 1)) / count);
+      if (k === 0 && j > 0) continue;
+      ctx.textAlign = j === 0 ? "left" : j === count ? "right" : "center";
+      ctx.fillText((j === 0 ? label + " " : "") + k, x(k), H - 6);
+    }
+    if (anchor != null) {
+      ctx.setLineDash([3, 4]);
+      rule(x(anchor), top, x(anchor), bottom, "#73859a", 1.25);
+      ctx.setLineDash([]);
+    }
+    for (const line of data) {
+      let prev = null;
+      ctx.beginPath();
+      ctx.strokeStyle = line.color;
+      ctx.lineWidth = 1.9;
+      ctx.setLineDash(line.dash || []);
+      line.values.forEach((v, j) => {
+        if (!Number.isFinite(v)) {
+          prev = null;
+          return;
+        }
+        if (prev == null) {
+          ctx.moveTo(x(j), y(v));
+          if (!Number.isFinite(line.values[j + 1])) {
+            ctx.fillStyle = line.color;
+            ctx.fillRect(x(j) - 1.4, y(v) - 1.4, 2.8, 2.8);
+          }
+        } else ctx.lineTo(x(j), y(v));
+        prev = v;
+      });
+      ctx.stroke();
+      ctx.setLineDash([]);
+    }
+    if (index != null) {
+      rule(x(index), top - 4, x(index), bottom + 4, "#263447", 1.25);
+      for (const line of data) {
+        const v = line.values[index];
+        if (!Number.isFinite(v)) continue;
+        ctx.beginPath();
+        ctx.fillStyle = line.color;
+        ctx.arc(x(index), y(v), 4, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = "white";
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+      }
+    }
+    if (move)
+      canvas.onclick = (e) =>
+        move(
+          Math.max(
+            0,
+            Math.min(
+              cols - 1,
+              Math.round(
+                ((e.clientX - canvas.getBoundingClientRect().left - left) /
+                  (right - left)) *
+                  (cols - 1),
+              ),
+            ),
+          ),
+        );
+  }
   function register(key, name, title, desc, html, init) {
     const tab = el("button", name);
     tab.id = key + "Tab";
@@ -340,6 +472,7 @@ const Studio = (() => {
     detector,
     register,
     resizeCanvas,
+    chart,
     request,
     task,
     links,

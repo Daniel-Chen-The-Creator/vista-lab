@@ -1,0 +1,58 @@
+{
+  "configuration": {
+    "anchor_frame": 99,
+    "anchor_is_intent": true,
+    "anchor_ms": 3300.0,
+    "fps": 30.0,
+    "hand": {
+      "batch_id": "6e414197598726ac9b92a4120f426ef1005438dbcc4c0c7bddff84ae44512fb1",
+      "cycle": 1,
+      "end_ms": 2980,
+      "mode": "M1",
+      "origin_ms": 0,
+      "source": "synthetic_fixture"
+    },
+    "height": 480,
+    "input_id": "synthetic:ea6bc8ae8876e0fd87afd778abe5b9b13fcbedddd8fb3015b89fd38ba626e3f8",
+    "mapping": "constructed",
+    "match_rule": "nearest within support, earlier on tie",
+    "offset_ms": 0.0,
+    "rate": 1.0,
+    "second_frame": null,
+    "second_ms": null,
+    "source": "synthetic",
+    "tolerance_ms": 17.0,
+    "width": 640,
+    "zone": {
+      "cooldown_ms": 800,
+      "h": 160.0,
+      "horizon_ms": 250,
+      "max_gap_ms": 100,
+      "max_speed": 180,
+      "stable_frames": 5,
+      "ttl_ms": 80,
+      "units": "px",
+      "w": 130.0,
+      "x": 380.0,
+      "y": 170.0
+    }
+  },
+  "summary": {
+    "all_fingers": 90,
+    "contacts": 5,
+    "frames": 210,
+    "intents": [
+      99
+    ],
+    "mapped_contacts": 5,
+    "matched": 450,
+    "mean_abs_ms": 4.444444444444565,
+    "outside": 600,
+    "p95_abs_ms": 6.66666666666697,
+    "requests": 1050,
+    "samples": 750,
+    "some_fingers": 0,
+    "tolerance": 0,
+    "unused": 300
+  }
+}
