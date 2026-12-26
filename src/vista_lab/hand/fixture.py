@@ -22,7 +22,8 @@ def projection(summary, traces, label: str) -> dict:
         mode, cycle, finger = row["mode"], str(row["cycle"]), row["finger"]
         local = int(row["t_ms"]) - origins[(mode, cycle)]
         times[cycle].add(local)
-        bucket = cycles.setdefault(cycle, {"traces": {}, "contacts": {}})
+        bucket = cycles.setdefault(cycle, {"traces": {}, "contacts": {}, "origins": {}})
+        bucket["origins"][mode] = origins[(mode, cycle)]
         series = bucket["traces"].setdefault(mode, {}).setdefault(finger, [])
         series.append([local, int(row["command_permille"]), int(row["fsr_adc"]), row["state"]])
     for row in summary:

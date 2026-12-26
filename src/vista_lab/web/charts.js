@@ -232,8 +232,14 @@ function drawStage(data, i, algo, bg) {
   c.lineJoin = "round";
   c.lineCap = "round";
   const zone = data.zone;
-  if (zone && $("zoneLayer").checked) {
-    c.fillStyle = "#92ceff18";
+  if (zone && zone.units === "px" && $("zoneLayer").checked) {
+    const gate = f.events.find((ev) => ev.zone_state);
+    c.fillStyle =
+      gate?.kind === "mock_intent"
+        ? "#b7dfff55"
+        : gate?.zone_state === "cooldown"
+          ? "#92ceff24"
+          : "#92ceff13";
     c.strokeStyle = "#b7dfff";
     c.lineWidth = 1.5 * u;
     c.setLineDash([7 * u, 6 * u]);
@@ -303,15 +309,29 @@ function drawStage(data, i, algo, bg) {
     c.stroke();
     c.setLineDash([]);
     circle(x, y, 7, "#e3d1ff");
-    c.fillStyle = "#eddbff";
-    c.font = "bold " + 11 * u + "px Arial";
-    c.textAlign = "center";
-    if (x > 0 && x < w && y > 0 && y < h)
-      c.fillText(
-        "+" + $("horizon").value + " ms",
-        Math.min(w - 31 * u, Math.max(x, 31 * u)),
-        y - 16 * u,
-      );
+    if (x > 0 && x < w && y > 0 && y < h) {
+      const label = "+" + $("horizon").value + " ms";
+      const labelX = Math.min(w - 36 * u, Math.max(x, 36 * u));
+      const top = Math.min(y - 18 * u, e.y - (f.radius || 18 * u) - 14 * u);
+      const lower = Math.max(y + 29 * u, e.y + (f.radius || 18 * u) + 24 * u);
+      let labelY = top;
+      if (
+        top < 44 * u ||
+        (zone &&
+          $("zoneLayer").checked &&
+          Math.abs(top - zone.y) < 25 * u &&
+          labelX > zone.x - 35 * u &&
+          labelX < zone.x + 120 * u)
+      ) {
+        labelY = lower < h - 38 * u ? lower : Math.max(17 * u, top);
+      }
+      c.font = "bold " + 12 * u + "px Arial";
+      c.textAlign = "center";
+      c.fillStyle = "#10192be3";
+      c.fillRect(labelX - 31 * u, labelY - 13 * u, 62 * u, 18 * u);
+      c.fillStyle = "#eddbff";
+      c.fillText(label, labelX, labelY);
+    }
   }
   c.restore();
 }

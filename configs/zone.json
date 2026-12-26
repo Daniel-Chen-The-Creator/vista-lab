@@ -1,0 +1,13 @@
+{
+  "x": 380,
+  "y": 170,
+  "w": 130,
+  "h": 160,
+  "units": "px",
+  "stable_frames": 5,
+  "max_speed": 180,
+  "ttl_ms": 80,
+  "max_gap_ms": 100,
+  "cooldown_ms": 800,
+  "horizon_ms": 250
+}

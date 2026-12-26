@@ -227,3 +227,59 @@ def test_camera_consent_and_stop(app, browser, monkeypatch):
         assert len(store.runs()) == 1
     p.close()
     assert not errors
+
+
+@pytest.mark.browser
+def test_hand_zip_gate_and_separate_clocks(app, browser, tmp_path):
+    from playwright.sync_api import expect
+
+    from vista_lab.hand.files import read_pair
+
+    pair = read_pair()
+    archive = tmp_path / "hand-fixture.zip"
+    with ZipFile(archive, "w") as z:
+        z.writestr("fixture/results/simulation/summary.csv", pair.summary)
+        z.writestr("fixture/results/simulation/traces.csv", pair.traces)
+        z.writestr("fixture/unused.txt", "Ignored archive entry")
+    errors = []
+    page = browser.new_page(viewport={"width": 1280, "height": 720})
+    page.on("pageerror", lambda e: errors.append(str(e)))
+    page.set_default_timeout(15000)
+    page.goto(app.url)
+    page.locator('#play[aria-label="Pause"]').click()
+    page.locator("#seek").fill("74")
+    expect(page.locator("#zoneState")).to_have_text("Zone · Blocked")
+    page.click("#zoneState")
+    expect(page.locator("#seek")).to_have_value("99")
+    expect(page.locator("#zoneState")).to_have_text("Zone · Mock intent")
+    page.locator("#zoneLayer").uncheck()
+    assert page.locator("#zoneState").is_hidden()
+    page.locator("#zoneLayer").check()
+    page.click("#handTab")
+    expect(page.locator("#cueList button")).to_have_count(3)
+    page.set_input_files("#handFile", str(archive))
+    expect(page.locator("#notice")).to_contain_text("Imported 20 summaries")
+    expect(page.locator("#batch")).to_have_value(pair.identity)
+    page.select_option("#cycle", "2")
+    expect(page.locator("#handOrigins")).to_contain_text("M1 start 3000 ms")
+    page.locator("#digits button").nth(1).click()
+    expect(page.locator("#handTime")).to_have_text("800 ms")
+    assert page.input_value("#seek") == "99"
+    page.set_input_files("#handFile", str(archive))
+    expect(page.locator("#notice")).to_contain_text("Already present")
+    expect(page.locator("#batch option")).to_have_count(2)
+    page.locator("#cueList button").last.click()
+    expect(page.locator("#seek")).to_have_value("136")
+    page.click("#new")
+    page.click("#zoneOptions summary")
+    page.fill("#zone_x", "620")
+    page.click("#start")
+    expect(page.locator("#formError")).to_contain_text("inside the image")
+    page.fill("#zone_x", "380")
+    page.fill("#zone_stable_frames", "3")
+    page.click("#start")
+    page.locator('#play[aria-label="Pause"]').click()
+    page.click("#zoneState")
+    expect(page.locator("#seek")).to_have_value("97")
+    page.close()
+    assert not errors

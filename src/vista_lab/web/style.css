@@ -174,7 +174,7 @@ main {
   color: var(--secondary);
 }
 #runs {
-  width: min(400px,100%);
+  width: min(400px, 100%);
   font-size: 18px;
   letter-spacing: -0.4px;
   font-weight: 630;
@@ -799,5 +799,42 @@ dialog .actions {
   }
   .serverState {
     font-size: 12px;
+  }
+}
+.zoneState {
+  left: 50%;
+  bottom: 16px;
+  transform: translateX(-50%);
+  color: #cbe8ff;
+  white-space: nowrap;
+  background: #0b1520df;
+}
+.zoneState:hover:enabled,
+.zoneState:active:enabled,
+.zoneState[data-state="intent"],
+.zoneState[data-state="cooldown"] {
+  background: #b7dfff;
+  color: #102132;
+  transform: translateX(-50%);
+}
+#digits button {
+  color: var(--blue);
+  padding: 0 4px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+#handOrigins {
+  font-variant-numeric: tabular-nums;
+}
+@media (max-width: 500px) {
+  .zoneState {
+    left: 54%;
+    letter-spacing: 0;
+    font-size: 9px;
+    padding: 6px;
+  }
+  #hand .headRow:first-child {
+    flex-wrap: wrap;
+    gap: 10px;
   }
 }

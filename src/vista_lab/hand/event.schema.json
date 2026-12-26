@@ -1,0 +1,68 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "VISTA Lab offline hand event",
+  "description": "One record per source frame. Stateful conditions are checked by vista_lab.hand.validation.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version", "kind", "run_id", "frame_index", "timestamp_ms", "received_ms",
+    "clock_source", "clock_issue", "coordinate_frame", "units", "target_id",
+    "observation_status", "estimate_status", "raw_position", "position", "velocity",
+    "forecast_horizon_ms", "forecast", "calibration_id", "zone", "zone_state", "stable_count", "reason"
+  ],
+  "$defs": {
+    "id": {"type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,79}$"},
+    "nullable_id": {"anyOf": [{"type": "null"}, {"$ref": "#/$defs/id"}]},
+    "pair": {"type": ["array","null"], "minItems": 2, "maxItems": 2, "items": {"type": "number"}},
+    "positive": {"type": "number", "exclusiveMinimum": 0},
+    "horizon": {"enum": [100,250,500]},
+    "state": {"enum": ["observed","reacquired","missing","lost","predicted"]},
+    "zone": {
+      "type": "object", "additionalProperties": false,
+      "required": ["x","y","w","h","units","max_speed","stable_frames","cooldown_ms","ttl_ms","max_gap_ms","horizon_ms"],
+      "properties": {
+        "x": {"type":"number"}, "y": {"type":"number"},
+        "w": {"$ref":"#/$defs/positive"}, "h": {"$ref":"#/$defs/positive"},
+        "units": {"enum":["px","mm"]}, "max_speed":{"$ref":"#/$defs/positive"},
+        "stable_frames": {"type":"integer","minimum":1}, "cooldown_ms":{"$ref":"#/$defs/positive"},
+        "ttl_ms":{"$ref":"#/$defs/positive"}, "max_gap_ms":{"$ref":"#/$defs/positive"},
+        "horizon_ms":{"$ref":"#/$defs/horizon"}
+      }
+    }
+  },
+  "properties": {
+    "schema_version": {"const": "vista.hand/1.0"},
+    "run_id": {"$ref":"#/$defs/id"},
+    "kind": {"enum": ["zone_state", "mock_intent"]},
+    "timestamp_ms": {"type":"number","minimum":0},
+    "received_ms": {"type":"number","minimum":0},
+    "frame_index": {"type":"integer","minimum":0},
+    "clock_source": {"$ref":"#/$defs/id"},
+    "clock_issue": {"$ref":"#/$defs/nullable_id"},
+    "coordinate_frame": {"$ref":"#/$defs/id"},
+    "units": {"enum":["px","mm"]},
+    "target_id": {"$ref":"#/$defs/id"},
+    "observation_status": {"$ref":"#/$defs/state"},
+    "estimate_status": {"$ref":"#/$defs/state"},
+    "raw_position": {"$ref":"#/$defs/pair"},
+    "position": {"$ref":"#/$defs/pair"},
+    "velocity": {"$ref":"#/$defs/pair"},
+    "forecast_horizon_ms": {"$ref":"#/$defs/horizon"},
+    "forecast": {"$ref":"#/$defs/pair"},
+    "calibration_id": {"$ref":"#/$defs/nullable_id"},
+    "zone": {"$ref":"#/$defs/zone"},
+    "zone_state": {"enum":["outside","boundary","entering","intent","cooldown","latched","blocked"]},
+    "stable_count": {"type":"integer","minimum":0},
+    "reason": {"enum":["outside_zone","observed_exit","centres_disagree","collecting_observations","stable_entry","cooldown_active","awaiting_exit","excess_motion","clock_anomaly","out_of_order","stale","target_mismatch","missing_calibration","coordinate_mismatch","horizon_mismatch","prediction_only","no_detection","incomplete_measurement","interrupted_sequence"]}
+  },
+  "if": {"properties":{"kind":{"const":"mock_intent"}}},
+  "then": {
+    "properties": {
+      "zone_state":{"const":"intent"}, "reason":{"const":"stable_entry"},
+      "clock_issue":{"type":"null"}, "target_id":{"const":"target-01"},
+      "estimate_status":{"enum":["observed","reacquired"]}, "observation_status":{"enum":["observed","reacquired"]},
+      "raw_position":{"type":"array"}, "position":{"type":"array"}, "velocity":{"type":"array"}
+    }
+  },
+  "else": {"properties":{"zone_state":{"not":{"const":"intent"}},"reason":{"not":{"const":"stable_entry"}}}}
+}

@@ -79,6 +79,7 @@ def view(exp: Experiment, *, images: bool = False) -> dict:
             f["image"] = picture(source.image(f["idx"]))
     return {
         "meta": m,
+        "zone": m["config"].get("zone"),
         "names": {n: NAMES[n] for n in algorithms},
         "metrics": {
             a: {k: asdict(v) for k, v in entries.items()} for a, entries in exp.metrics.items()

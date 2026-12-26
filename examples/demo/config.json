@@ -1,0 +1,76 @@
+{
+  "run_id": "9c6775fd55cf4626aa1a843e610b42cc",
+  "created_utc": "2026-12-26T21:12:11.574883+00:00",
+  "status": "complete",
+  "source": "synthetic",
+  "input_id": "synthetic:ea6bc8ae8876e0fd87afd778abe5b9b13fcbedddd8fb3015b89fd38ba626e3f8",
+  "scene": "demo",
+  "seed": 42,
+  "width": 640,
+  "height": 480,
+  "fps": 30.0,
+  "app_version": "4.0.0",
+  "calibration_id": null,
+  "frame_count": 210,
+  "error": null,
+  "environment": {
+    "machine": "x86_64",
+    "numpy": "2.2.6",
+    "opencv": "4.12.0",
+    "opencv_threads": 1,
+    "platform": "Linux",
+    "python": "3.11.18",
+    "release": "6.18.64",
+    "sqlite": "3.53.1"
+  },
+  "config": {
+    "algorithms": {
+      "ema": "1.0",
+      "kalman": "1.0",
+      "raw": "1.0"
+    },
+    "detector": {
+      "association": "trend",
+      "coast_ms": 350.0,
+      "gate_margin_px": 18.0,
+      "hue_high": 26,
+      "hue_low": 4,
+      "max_speed_px_s": 800.0,
+      "min_area_px2": 165.0,
+      "min_circularity": 0.7,
+      "saturation_min": 125,
+      "value_min": 75
+    },
+    "filter": {
+      "acceleration_sd_px_s2": 400.0,
+      "ema_tau_ms": 90.0,
+      "initial_speed_sd_px_s": 300.0,
+      "measurement_sd_px": 1.8
+    },
+    "group": null,
+    "renderer": "bench-1.0",
+    "sequence": {
+      "fps": 30.0,
+      "frames": 210,
+      "height": 480,
+      "radius": 18,
+      "scene": "demo",
+      "seed": 42,
+      "width": 640
+    },
+    "tolerance_ms": 17.0,
+    "zone": {
+      "cooldown_ms": 800,
+      "h": 160.0,
+      "horizon_ms": 250,
+      "max_gap_ms": 100,
+      "max_speed": 180,
+      "stable_frames": 5,
+      "ttl_ms": 80,
+      "units": "px",
+      "w": 130.0,
+      "x": 380.0,
+      "y": 170.0
+    }
+  }
+}

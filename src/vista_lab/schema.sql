@@ -57,4 +57,37 @@ CREATE TABLE IF NOT EXISTS metrics (
     PRIMARY KEY(run_id,algorithm,name)
 );
 CREATE INDEX IF NOT EXISTS metric_groups ON metrics(name,algorithm,run_id);
-PRAGMA user_version = 1;
+
+-- Hand data have their own time domain. There is deliberately no vision foreign key.
+CREATE TABLE IF NOT EXISTS hand_batches (
+    batch_id TEXT PRIMARY KEY, created_utc TEXT NOT NULL, source TEXT NOT NULL,
+    summary_sha256 TEXT NOT NULL, traces_sha256 TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS hand_summary (
+    batch_id TEXT NOT NULL REFERENCES hand_batches,
+    mode TEXT NOT NULL CHECK(mode IN ('M0','M1')), cycle INTEGER NOT NULL CHECK(cycle>=1),
+    finger TEXT NOT NULL CHECK(finger IN ('thumb','index','middle','ring','pinky')),
+    contact_confirm_ms INTEGER CHECK(contact_confirm_ms>=0),
+    held_permille INTEGER NOT NULL CHECK(held_permille BETWEEN 0 AND 1000),
+    peak_adc INTEGER NOT NULL CHECK(peak_adc>=0),
+    mean_hold_adc REAL CHECK(mean_hold_adc>=0),
+    CHECK(mode!='M0' OR contact_confirm_ms IS NULL),
+    PRIMARY KEY(batch_id,mode,cycle,finger)
+) WITHOUT ROWID;
+CREATE TABLE IF NOT EXISTS hand_traces (
+    batch_id TEXT NOT NULL, mode TEXT NOT NULL, cycle INTEGER NOT NULL,
+    t_ms INTEGER NOT NULL CHECK(t_ms>=0), finger TEXT NOT NULL, state TEXT NOT NULL,
+    command_permille INTEGER NOT NULL CHECK(command_permille BETWEEN 0 AND 1000),
+    fsr_adc INTEGER NOT NULL CHECK(fsr_adc>=0), fault TEXT NOT NULL,
+    PRIMARY KEY(batch_id,mode,cycle,finger,t_ms),
+    FOREIGN KEY(batch_id,mode,cycle,finger) REFERENCES hand_summary
+) WITHOUT ROWID;
+CREATE TABLE IF NOT EXISTS hand_cycles (
+    batch_id TEXT NOT NULL REFERENCES hand_batches, mode TEXT NOT NULL, cycle INTEGER NOT NULL,
+    start_ms INTEGER NOT NULL, end_ms INTEGER NOT NULL, samples INTEGER NOT NULL,
+    PRIMARY KEY(batch_id,mode,cycle)
+) WITHOUT ROWID;
+CREATE VIEW IF NOT EXISTS hand_relative AS
+    SELECT t.*, (t.t_ms-c.start_ms) AS local_ms
+    FROM hand_traces AS t JOIN hand_cycles AS c USING(batch_id, mode, cycle);
+PRAGMA user_version = 2;

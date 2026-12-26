@@ -56,7 +56,7 @@ class Store:
         self.db = sqlite3.connect(path, timeout=20)
         self.db.row_factory = sqlite3.Row
         version = self.db.execute("PRAGMA user_version").fetchone()[0]
-        if version > 1:
+        if version > 2:
             self.db.close()
             raise ValueError("This database requires a newer VISTA Lab release.")
         self.db.executescript(Path(__file__).with_name("schema.sql").read_text(encoding="utf-8"))

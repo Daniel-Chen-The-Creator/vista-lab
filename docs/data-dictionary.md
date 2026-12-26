@@ -30,3 +30,19 @@ All alternatives share one observation row. A batch of up to 30 frames is commit
 - `recovery.csv` records one row per labelled hidden-to-visible transition. An empty end frame means no valid detection before the next gap or the end. A value of zero milliseconds indicates recovery at the first visible frame.
 - `events.jsonl` contains each recorded event with run ID, frame and source time. `config.json` contains the run metadata including detector parameters and environment.
 - `replay.html` includes the synthetic images and numerical series for standalone use. For a local recording it contains only numerical trajectories. Neither raw video nor camera frames are embedded.
+
+## Simulator relations
+
+Schema version 2 adds hand tables without changing the vision tables. The [hand interface](hand-interface.md) specifies column names, import limits and event semantics.
+
+| Relation | Key and measurements |
+| --- | --- |
+| hand_batches | Batch identity, source, UTC import time and SHA-256 digest of each CSV |
+| hand_summary | Batch, mode, cycle and finger. Contact confirmation in local ms, held command in parts per thousand, peak and mean HOLD ADC counts |
+| hand_traces | Batch, mode, cycle, finger and mode-clock ms. State, command in parts per thousand, ADC counts and fault label |
+| hand_cycles | Batch, mode and cycle. First and last mode-clock ms and number of finger samples |
+| hand_relative | Read-only view of traces with cycle-local ms computed by subtracting the corresponding start time |
+
+## Calibration and predictions
+
+The configuration records the full calibration evidence when one is supplied. `x_mm`, `y_mm`, `vx_mm_s` and `vy_mm_s` in tracks.csv are absent outside the valid region. Velocity uses a local derivative. Annotations and residuals remain in pixels. Forecast methods `hold` and `cv` mean a fixed location and a constant velocity. See the [experiment protocol](experiment-methods.md) for support, timing, common-frame errors and reduction across sequences.

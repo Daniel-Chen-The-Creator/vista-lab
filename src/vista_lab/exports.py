@@ -111,6 +111,12 @@ def tables(exp: Experiment, out: Path) -> None:
             for w in recovery_windows(exp.samples)
         ),
     )
+    if exp.meta["config"].get("zone"):
+        with (out / "hand-events.jsonl").open("w", encoding="utf-8") as hand:
+            for sample in exp.samples:
+                for event in sample.events:
+                    if event["kind"] in ("zone_state", "mock_intent"):
+                        hand.write(encode(event) + "\n")
     with (out / "events.jsonl").open("w", encoding="utf-8") as stream:
         for s in exp.samples:
             for event in s.events:

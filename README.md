@@ -60,3 +60,15 @@ python -m vista_lab calibrate --synthetic
 ```
 
 The original protocol retains the crossing failure. New interactive runs use a motion-history rule evaluated on separate sequences. Both studies use synthetic images. The [calibration target](output/pdf/VISTA-Lab-Calibration-Target.pdf) is designed for printing at 100% scale.
+
+## Offline simulation
+
+[Standalone replay](examples/VISTA-Lab-Replay.html) · [Experiment report](output/pdf/VISTA-Lab-Experiment.pdf) · [Hand study](output/pdf/VISTA-Lab-Hand-Simulation.pdf) · [Hand interface](docs/hand-interface.md)
+
+Download the HTML before opening it. The replay includes the complete synthetic demo, seekable failures and a separate hand simulation view. The following commands run an offline mock intent and validate the reference event stream.
+
+```sh
+python -m vista_lab hand-demo --mock
+python -m vista_lab validate-events examples/hand-events.jsonl
+python -m vista_lab hand-import --fixture
+```

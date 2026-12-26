@@ -9,7 +9,9 @@ let cameraToken = null,
   cache = new Map(),
   chartData = {},
   hiddenSpans = [],
-  handData;
+  handData,
+  firstIntent,
+  handRequest = 0;
 const local = !embedded;
 const sourceName = (m) =>
   m.source === "camera"
@@ -98,6 +100,29 @@ function loadImage(i) {
   }
   return cache.get(f);
 }
+function showZone(frame) {
+  const action = frame.events.find((e) => e.zone_state);
+  const badge = $("zoneState");
+  badge.hidden = !action || !$("zoneLayer").checked;
+  if (badge.hidden) return;
+  const state = action.zone_state;
+  const states = {
+    outside: "Outside",
+    entering: "Entry " + action.stable_count + "/" + action.zone.stable_frames,
+    boundary: "Boundary",
+    cooldown: "Cooldown",
+    intent: "Mock intent",
+    latched: "Await exit",
+    blocked: "Blocked",
+  };
+  badge.textContent = "Zone · " + states[state];
+  badge.dataset.state = state;
+  badge.title =
+    "Kalman · " +
+    titleCase(action.reason) +
+    (firstIntent ? " · Jump to intent" : " · No intent in run");
+  badge.setAttribute("aria-label", badge.title);
+}
 function draw() {
   if (!run || !run.frames.length) return;
   const fs = run.frames,
@@ -107,6 +132,7 @@ function draw() {
   const end = fs.at(-1).t;
   for (let j = position + 1; j <= position + 4; j++) loadImage(j);
   drawStage(run, position, algo, loadImage(position));
+  showZone(f);
   $("frameIndex").textContent = cameraToken
     ? "LIVE " + f.idx
     : String(f.idx).padStart(3, "0") +
@@ -186,8 +212,15 @@ function setRun(data, autoplay = false) {
     notify("No complete frames in this experiment. Choose another run.");
     return;
   }
-  data.names = Object.fromEntries(['raw','hold','ema','kalman'].filter(a => data.names[a]).map(a => [a,data.names[a]]));
+  data.names = Object.fromEntries(
+    ["raw", "hold", "ema", "kalman"]
+      .filter((a) => data.names[a])
+      .map((a) => [a, data.names[a]]),
+  );
   run = data;
+  firstIntent = data.frames.find((f) =>
+    f.events.some((e) => e.kind === "mock_intent"),
+  );
   position = 0;
   options(
     $("algo"),
@@ -391,6 +424,11 @@ function setOptions() {
   for (const s of ["synthetic", "camera", "video"])
     $(s + "Options").hidden = s !== kind;
   $("seed").disabled = kind !== "synthetic";
+  const zone = kind === "synthetic" && $("scene").value === "demo";
+  $("zoneOptions").hidden = !zone;
+  $("zoneOptions")
+    .querySelectorAll("input")
+    .forEach((el) => (el.disabled = !zone));
   $("cameraIndex").disabled = kind !== "camera";
   $("start").textContent =
     kind === "camera" ? "Start camera" : "Run experiment";
@@ -460,6 +498,15 @@ async function submit(e) {
   const detector = Object.fromEntries(
     fields.map((n) => [n, Number($(n).value)]),
   );
+  detector.association = $("association").value;
+  const zone = $("zoneOptions").hidden
+    ? null
+    : Object.fromEntries(
+        [...$("zoneOptions").querySelectorAll("input")].map((el) => [
+          el.id.slice(5),
+          Number(el.value),
+        ]),
+      );
   $("start").disabled = true;
   $("start").textContent = "Processing…";
   try {
@@ -480,6 +527,7 @@ async function submit(e) {
       result = await post("demo", {
         scene: $("scene").value,
         seed: Number($("seed").value),
+        zone,
         detector,
       });
     else {
@@ -526,7 +574,8 @@ function stopHand() {
 function currentCycle() {
   return handData.cycles[$("cycle").value];
 }
-async function prepareHand() {
+async function prepareHand(selected) {
+  const previous = selected || $("batch").value;
   const batches = local ? await api("hand/batches") : embedded.handBatches;
   if (!batches?.length) {
     notify("No simulation data are available.");
@@ -536,19 +585,26 @@ async function prepareHand() {
     $("batch"),
     batches.map((b) => [b.id, b.label]),
   );
+  if (batches.some((b) => b.id === previous)) $("batch").value = previous;
   await getBatch();
 }
 async function getBatch() {
   stopHand();
-  handData = local
+  const request = ++handRequest;
+  const data = local
     ? await api("hand/batch/" + $("batch").value)
     : embedded.hand;
+  if (request !== handRequest) return;
+  handData = data;
   $("handSource").textContent =
     handData.label +
     " · Relative time starts at the first sample of each mode and cycle.";
   options(
     $("cycle"),
-    Object.keys(handData.cycles).map((k) => [k, "Cycle " + k]),
+    (handData.cycle_ids || Object.keys(handData.cycles)).map((k) => [
+      k,
+      "Cycle " + k,
+    ]),
   );
   options(
     $("finger"),
@@ -559,7 +615,7 @@ async function getBatch() {
     { key: "M0", name: "M0 · Fixed" },
     { key: "M1", name: "M1 · Contact stop" },
   ]);
-  setHandCycle();
+  await setHandCycle();
   showCues();
 }
 function showCues() {
@@ -569,20 +625,85 @@ function showCues() {
   $("cues").hidden = !run.zone;
   $("cueText").textContent =
     cues.length +
-    " simulated intent(s) on the separate visual clock. No synchronization with the hand recording is assumed.";
+    (cues.length === 1 ? " simulated intent" : " simulated intents") +
+    " on the visual clock. The hand recording has a separate timeline. Select an event to return to the video.";
   $("cueList").replaceChildren();
+  const first = run.frames.find((f) =>
+    f.events.some((e) => e.zone_state === "entering"),
+  );
+  if (first)
+    jumpButton("cueList", first.idx, "Entry · " + fmt(first.t, 0, " ms"));
   cues.forEach((f) =>
     jumpButton("cueList", f.idx, "View intent · " + fmt(f.t, 0, " ms")),
   );
+  const exit = run.frames.find((f) =>
+    f.events.some((e) => e.reason === "observed_exit"),
+  );
+  if (exit) jumpButton("cueList", exit.idx, "Exit · " + fmt(exit.t, 0, " ms"));
 }
-function setHandCycle() {
+async function importHand() {
+  const file = $("handFile").files[0];
+  if (!file) return;
   stopHand();
+  busy("Validating simulation data…");
+  try {
+    if (file.size > 64 * 1024 * 1024)
+      throw new Error("Choose a ZIP file up to 64 MiB, or use hand-import.");
+    const info = await api("hand/import", {
+      method: "POST",
+      headers: { "Content-Type": "application/zip" },
+      body: file,
+    });
+    await prepareHand(info.batch_id);
+    notify(
+      (info.imported ? "Imported " : "Already present · ") +
+        info.summary_rows +
+        " summaries and " +
+        info.trace_rows.toLocaleString("en") +
+        " samples.",
+    );
+  } catch (e) {
+    notify(e.message);
+  } finally {
+    $("handFile").value = "";
+    busy();
+  }
+}
+async function setHandCycle() {
+  stopHand();
+  const request = ++handRequest;
+  if (!currentCycle()) {
+    const batch = $("batch").value,
+      cycle = $("cycle").value;
+    $("handPlay").disabled = $("handSeek").disabled = true;
+    try {
+      const data = await api("hand/batch/" + batch + "/" + cycle);
+      if (request !== handRequest) return;
+      handData = data;
+    } catch (e) {
+      if (request === handRequest) {
+        $("cycle").value = Object.keys(handData.cycles)[0];
+        notify(e.message);
+      }
+      return;
+    } finally {
+      if (request === handRequest)
+        $("handPlay").disabled = $("handSeek").disabled = false;
+    }
+  }
+  $("handPlay").disabled = $("handSeek").disabled = false;
+  const origins = currentCycle().origins;
+  $("handOrigins").textContent =
+    ["M0", "M1"]
+      .map((m) => m + " start " + fmt(origins[m], 0, " ms"))
+      .join("   ·   ") +
+    " on each mode clock. Underlined times jump to the nearest confirmation sample.";
   handIndex = 0;
   $("handSeek").max = currentCycle().times.length - 1;
   drawHand();
 }
 function drawHand() {
-  if (!handData) return;
+  if (!handData || !currentCycle()) return;
   const cycle = currentCycle(),
     name = $("finger").value,
     at = cycle.times[handIndex];
@@ -629,6 +750,25 @@ function drawHand() {
     ],
     rows,
   );
+  $("digits")
+    .querySelectorAll("tbody tr")
+    .forEach((row, idx) => {
+      const time = cycle.contacts.M1?.[handData.fingers[idx]];
+      if (!Number.isFinite(time)) return;
+      const button = document.createElement("button");
+      button.textContent = String(time);
+      button.title = "Jump to " + handData.fingers[idx] + " contact";
+      button.onclick = () => {
+        stopHand();
+        handIndex = cycle.times.reduce(
+          (best, t, i) =>
+            Math.abs(time - t) < Math.abs(time - cycle.times[best]) ? i : best,
+          0,
+        );
+        drawHand();
+      };
+      row.lastElementChild.replaceChildren(button);
+    });
 }
 function tickHand(time) {
   if (!handPlaying) return;
@@ -647,7 +787,7 @@ function playHand() {
     stopHand();
     return;
   }
-  if (!handData) return;
+  if (!handData || !currentCycle()) return;
   const times = currentCycle().times;
   if (handIndex === times.length - 1) handIndex = 0;
   handPlaying = true;
@@ -675,6 +815,11 @@ function bind() {
   };
   $("close").onclick = () => $("setup").close();
   $("kind").onchange = setOptions;
+  $("scene").onchange = setOptions;
+  $("zoneState").onclick = () => {
+    if (firstIntent) seek(firstIntent.idx);
+    else openView("hand");
+  };
   $("defaults").onclick = () => {
     $("form").reset();
     setOptions();
@@ -715,6 +860,8 @@ function bind() {
       notify("Fullscreen is unavailable in this browser.");
     }
   };
+  $("importHand").onclick = () => $("handFile").click();
+  $("handFile").onchange = importHand;
   $("handPlay").onclick = playHand;
   $("handSeek").oninput = () => {
     stopHand();
@@ -734,6 +881,7 @@ function bind() {
   for (const id of ["commands", "adc"])
     bindChart(id, (t) => {
       stopHand();
+      if (!handData || !currentCycle()) return;
       handIndex = byTime(
         currentCycle().times.map((time) => ({ t: time })),
         t,

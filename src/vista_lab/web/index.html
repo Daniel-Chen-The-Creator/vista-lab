@@ -37,6 +37,7 @@
         <div class="overlay topLeft"><b class="led"></b><span id="source">SYNTHETIC</span></div>
         <div class="overlay topRight" id="frameIndex">000 / 000</div>
         <div class="overlay bottomLeft" id="sourceTime">0.000 s</div>
+        <button class="overlay zoneState" id="zoneState" hidden></button>
         <button id="expand" class="overlay bottomRight" title="Full screen" aria-label="Full screen"><i data-i="expand"></i></button>
       </div>
       <aside class="panel">
@@ -101,7 +102,7 @@
   </section>
   <section id="hand" hidden>
     <div class="panel wide">
-      <div class="headRow"><h1>Hand simulation</h1><span class="pill">Offline only</span></div>
+      <div class="headRow"><h1>Hand simulation</h1><div class="actions"><span class="pill">Offline only</span><button type="button" class="round local" id="importHand"><i data-i="add"></i>Import ZIP</button><input type="file" accept=".zip,application/zip" id="handFile" hidden></div></div>
       <p id="handSource"></p>
       <div class="headRow controls handControls">
         <label>Batch<select id="batch"></select></label>
@@ -114,6 +115,7 @@
       <canvas id="adc" aria-label="M0 and M1 ADC curves"></canvas>
       <div class="transport"><button id="handPlay" class="play" aria-label="Play hand replay"><i data-i="play"></i></button><input type="range" id="handSeek" min="0" max="1" value="0" aria-label="Hand timeline"><output id="handTime"></output></div>
       <div class="scroll"><table id="digits"></table></div>
+      <p id="handOrigins"></p>
       <p>Fixed closure (M0) and per-finger contact stop (M1) use independent cycle clocks. ADC counts are synthetic. A HOLD state cannot establish physical retention.</p>
     </div>
     <div class="panel wide" id="cues" hidden><h2>Visual intents</h2><p id="cueText"></p><div id="cueList"></div></div>
@@ -134,7 +136,15 @@
       <p>Decoded on this computer. The temporary copy is removed after import. Only numerical data are saved.</p>
     </div>
     <div id="cameraOptions" hidden><label>Camera index<input type="number" id="cameraIndex" min="0" max="20" value="0"></label><p>Local memory only. No recording. Selecting Start camera will request device access. Stop to release the camera.</p></div>
+    <details id="zoneOptions"><summary>Virtual zone and mock intent</summary>
+      <p>Image coordinates in pixels, measured from the top left. These settings apply only to the synthetic demo.</p>
+      <div class="formRow"><label>Left<input id="zone_x" type="number" value="380" min="0" max="639" required></label><label>Top<input id="zone_y" type="number" value="170" min="0" max="479" required></label></div>
+      <div class="formRow"><label>Width<input id="zone_w" type="number" value="130" min="1" max="640" required></label><label>Height<input id="zone_h" type="number" value="160" min="1" max="480" required></label></div>
+      <div class="formRow"><label>Stable frames<input id="zone_stable_frames" type="number" value="5" min="1" required></label><label>Speed limit (px/s)<input id="zone_max_speed" type="number" value="180" min="1" required></label></div>
+      <div class="formRow"><label>Validity (ms)<input id="zone_ttl_ms" type="number" value="80" min="1" required></label><label>Cooldown (ms)<input id="zone_cooldown_ms" type="number" value="800" min="1" required></label></div>
+    </details>
     <details><summary>Colour and motion thresholds</summary>
+      <label>Candidate ranking<select id="association"><option value="trend">Motion history</option><option value="instant">Last displacement · primary study</option></select></label>
       <div class="formRow"><label>Hue low<input id="hue_low" type="number" min="0" max="179" value="4" required></label><label>Hue high<input id="hue_high" type="number" min="0" max="179" value="26" required></label></div>
       <div class="formRow"><label>Minimum saturation<input id="saturation_min" type="number" min="0" max="255" value="125" required></label><label>Minimum value<input id="value_min" type="number" min="0" max="255" value="75" required></label></div>
       <div class="formRow"><label>Area floor (px²)<input id="min_area_px2" type="number" min="1" value="165" required></label><label>Speed gate (px/s)<input id="max_speed_px_s" type="number" min="1" value="800" required></label></div>

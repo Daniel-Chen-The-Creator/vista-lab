@@ -1,0 +1,655 @@
+{
+  "source_commit": "7017d211d0d2bdf8836d970b3ce58befe26ffeff",
+  "fixture": {
+    "source": "synthetic_fixture",
+    "summary_sha256": "bc2f3cb86e72067f291c7c50c44fed98361ebaca238a2e00434120fa7a528b9a",
+    "traces_sha256": "f869f4e0c1d0c62cd683e984d0fdd291319237e30187348f7a0a12ad8b829b0c",
+    "summary_rows": 20,
+    "trace_rows": 3000,
+    "modes": {
+      "M0": {
+        "cycles": 2,
+        "fingers": {
+          "thumb": {
+            "held_permille": {
+              "n": 2,
+              "mean": 600,
+              "sd": 0.0
+            },
+            "peak_adc": {
+              "n": 2,
+              "mean": 643,
+              "sd": 16.97056274847714
+            },
+            "mean_hold_adc": {
+              "n": 2,
+              "mean": 640.1295,
+              "sd": 17.061779523250138
+            },
+            "contact_confirm_ms": {
+              "n": 0,
+              "mean": null,
+              "sd": null
+            }
+          },
+          "index": {
+            "held_permille": {
+              "n": 2,
+              "mean": 600,
+              "sd": 0.0
+            },
+            "peak_adc": {
+              "n": 2,
+              "mean": 595,
+              "sd": 16.97056274847714
+            },
+            "mean_hold_adc": {
+              "n": 2,
+              "mean": 592.0,
+              "sd": 17.06248663003147
+            },
+            "contact_confirm_ms": {
+              "n": 0,
+              "mean": null,
+              "sd": null
+            }
+          },
+          "middle": {
+            "held_permille": {
+              "n": 2,
+              "mean": 600,
+              "sd": 0.0
+            },
+            "peak_adc": {
+              "n": 2,
+              "mean": 547,
+              "sd": 16.97056274847714
+            },
+            "mean_hold_adc": {
+              "n": 2,
+              "mean": 543.8705,
+              "sd": 17.061779523250138
+            },
+            "contact_confirm_ms": {
+              "n": 0,
+              "mean": null,
+              "sd": null
+            }
+          },
+          "ring": {
+            "held_permille": {
+              "n": 2,
+              "mean": 600,
+              "sd": 0.0
+            },
+            "peak_adc": {
+              "n": 2,
+              "mean": 499,
+              "sd": 16.97056274847714
+            },
+            "mean_hold_adc": {
+              "n": 2,
+              "mean": 495.85450000000003,
+              "sd": 16.901973390702018
+            },
+            "contact_confirm_ms": {
+              "n": 0,
+              "mean": null,
+              "sd": null
+            }
+          },
+          "pinky": {
+            "held_permille": {
+              "n": 2,
+              "mean": 600,
+              "sd": 0.0
+            },
+            "peak_adc": {
+              "n": 2,
+              "mean": 451,
+              "sd": 16.97056274847714
+            },
+            "mean_hold_adc": {
+              "n": 2,
+              "mean": 447.9515,
+              "sd": 16.90197339070206
+            },
+            "contact_confirm_ms": {
+              "n": 0,
+              "mean": null,
+              "sd": null
+            }
+          }
+        },
+        "cycle_means": {
+          "held_permille": {
+            "n": 2,
+            "mean": 600,
+            "sd": 0.0
+          },
+          "peak_adc": {
+            "n": 2,
+            "mean": 547,
+            "sd": 16.97056274847714
+          },
+          "mean_hold_adc": {
+            "n": 2,
+            "mean": 543.9612,
+            "sd": 16.997998491587126
+          },
+          "contact_confirm_ms": {
+            "n": 0,
+            "mean": null,
+            "sd": null
+          }
+        }
+      },
+      "M1": {
+        "cycles": 2,
+        "fingers": {
+          "thumb": {
+            "held_permille": {
+              "n": 2,
+              "mean": 360,
+              "sd": 14.142135623730951
+            },
+            "peak_adc": {
+              "n": 2,
+              "mean": 355,
+              "sd": 0.0
+            },
+            "mean_hold_adc": {
+              "n": 2,
+              "mean": 352.028,
+              "sd": 0.03959797974643477
+            },
+            "contact_confirm_ms": {
+              "n": 2,
+              "mean": 700,
+              "sd": 28.284271247461902
+            }
+          },
+          "index": {
+            "held_permille": {
+              "n": 2,
+              "mean": 400,
+              "sd": 14.142135623730951
+            },
+            "peak_adc": {
+              "n": 2,
+              "mean": 355,
+              "sd": 0.0
+            },
+            "mean_hold_adc": {
+              "n": 2,
+              "mean": 351.999,
+              "sd": 0.055154328932572896
+            },
+            "contact_confirm_ms": {
+              "n": 2,
+              "mean": 780,
+              "sd": 28.284271247461902
+            }
+          },
+          "middle": {
+            "held_permille": {
+              "n": 2,
+              "mean": 440,
+              "sd": 14.142135623730951
+            },
+            "peak_adc": {
+              "n": 2,
+              "mean": 355,
+              "sd": 0.0
+            },
+            "mean_hold_adc": {
+              "n": 2,
+              "mean": 351.978,
+              "sd": 0.06081118318205209
+            },
+            "contact_confirm_ms": {
+              "n": 2,
+              "mean": 860,
+              "sd": 28.284271247461902
+            }
+          },
+          "ring": {
+            "held_permille": {
+              "n": 2,
+              "mean": 480,
+              "sd": 14.142135623730951
+            },
+            "peak_adc": {
+              "n": 2,
+              "mean": 355,
+              "sd": 0.0
+            },
+            "mean_hold_adc": {
+              "n": 2,
+              "mean": 351.966,
+              "sd": 0.048083261120673654
+            },
+            "contact_confirm_ms": {
+              "n": 2,
+              "mean": 940,
+              "sd": 28.284271247461902
+            }
+          },
+          "pinky": {
+            "held_permille": {
+              "n": 2,
+              "mean": 520,
+              "sd": 14.142135623730951
+            },
+            "peak_adc": {
+              "n": 2,
+              "mean": 355,
+              "sd": 0.0
+            },
+            "mean_hold_adc": {
+              "n": 2,
+              "mean": 351.9625,
+              "sd": 0.05303300858898303
+            },
+            "contact_confirm_ms": {
+              "n": 2,
+              "mean": 1020,
+              "sd": 28.284271247461902
+            }
+          }
+        },
+        "cycle_means": {
+          "held_permille": {
+            "n": 2,
+            "mean": 440,
+            "sd": 14.142135623730951
+          },
+          "peak_adc": {
+            "n": 2,
+            "mean": 355,
+            "sd": 0.0
+          },
+          "mean_hold_adc": {
+            "n": 2,
+            "mean": 351.98670000000004,
+            "sd": 0.00494974746830937
+          },
+          "contact_confirm_ms": {
+            "n": 2,
+            "mean": 860,
+            "sd": 28.284271247461902
+          }
+        }
+      }
+    },
+    "audit": {
+      "peak_matches": 20,
+      "command_matches": 20,
+      "mean_pairs": 20,
+      "max_hold_difference": 0.0004838709677414954,
+      "confirmation_pairs": 10,
+      "confirmation_matches": 10,
+      "m0_null": 10,
+      "flagged_samples": 0
+    }
+  },
+  "public": {
+    "source": "synthetic",
+    "summary_sha256": "fd1e2a99763b413f24f3d506922108af10be7918575b79a656d0617ede7e3d02",
+    "traces_sha256": "0dbb096c9ef84651dc52b2dac1e82aaaf10f2aa3b13fafd235d68a74b9eb7d39",
+    "summary_rows": 200,
+    "trace_rows": 130000,
+    "modes": {
+      "M0": {
+        "cycles": 20,
+        "fingers": {
+          "thumb": {
+            "held_permille": {
+              "n": 20,
+              "mean": 600,
+              "sd": 0.0
+            },
+            "peak_adc": {
+              "n": 20,
+              "mean": 667.5,
+              "sd": 32.602066450489076
+            },
+            "mean_hold_adc": {
+              "n": 20,
+              "mean": 665.5,
+              "sd": 32.602066450489076
+            },
+            "contact_confirm_ms": {
+              "n": 0,
+              "mean": null,
+              "sd": null
+            }
+          },
+          "index": {
+            "held_permille": {
+              "n": 20,
+              "mean": 600,
+              "sd": 0.0
+            },
+            "peak_adc": {
+              "n": 20,
+              "mean": 651.3,
+              "sd": 32.63207979242125
+            },
+            "mean_hold_adc": {
+              "n": 20,
+              "mean": 649.3,
+              "sd": 32.63207979242125
+            },
+            "contact_confirm_ms": {
+              "n": 0,
+              "mean": null,
+              "sd": null
+            }
+          },
+          "middle": {
+            "held_permille": {
+              "n": 20,
+              "mean": 600,
+              "sd": 0.0
+            },
+            "peak_adc": {
+              "n": 20,
+              "mean": 685.75,
+              "sd": 31.475763441265826
+            },
+            "mean_hold_adc": {
+              "n": 20,
+              "mean": 683.75,
+              "sd": 31.475763441265826
+            },
+            "contact_confirm_ms": {
+              "n": 0,
+              "mean": null,
+              "sd": null
+            }
+          },
+          "ring": {
+            "held_permille": {
+              "n": 20,
+              "mean": 600,
+              "sd": 0.0
+            },
+            "peak_adc": {
+              "n": 20,
+              "mean": 633.95,
+              "sd": 31.99420177732867
+            },
+            "mean_hold_adc": {
+              "n": 20,
+              "mean": 631.95,
+              "sd": 31.99420177732867
+            },
+            "contact_confirm_ms": {
+              "n": 0,
+              "mean": null,
+              "sd": null
+            }
+          },
+          "pinky": {
+            "held_permille": {
+              "n": 20,
+              "mean": 600,
+              "sd": 0.0
+            },
+            "peak_adc": {
+              "n": 20,
+              "mean": 605.2,
+              "sd": 30.94409220037426
+            },
+            "mean_hold_adc": {
+              "n": 20,
+              "mean": 603.2,
+              "sd": 30.94409220037426
+            },
+            "contact_confirm_ms": {
+              "n": 0,
+              "mean": null,
+              "sd": null
+            }
+          }
+        },
+        "cycle_means": {
+          "held_permille": {
+            "n": 20,
+            "mean": 600,
+            "sd": 0.0
+          },
+          "peak_adc": {
+            "n": 20,
+            "mean": 648.74,
+            "sd": 31.84912458517667
+          },
+          "mean_hold_adc": {
+            "n": 20,
+            "mean": 646.74,
+            "sd": 31.84912458517667
+          },
+          "contact_confirm_ms": {
+            "n": 0,
+            "mean": null,
+            "sd": null
+          }
+        }
+      },
+      "M1": {
+        "cycles": 20,
+        "fingers": {
+          "thumb": {
+            "held_permille": {
+              "n": 20,
+              "mean": 348,
+              "sd": 22.384204957490613
+            },
+            "peak_adc": {
+              "n": 20,
+              "mean": 418.6,
+              "sd": 11.361986483098159
+            },
+            "mean_hold_adc": {
+              "n": 20,
+              "mean": 416.6,
+              "sd": 11.361986483098159
+            },
+            "contact_confirm_ms": {
+              "n": 20,
+              "mean": 696,
+              "sd": 44.76840991498123
+            }
+          },
+          "index": {
+            "held_permille": {
+              "n": 20,
+              "mean": 375,
+              "sd": 22.826577307580465
+            },
+            "peak_adc": {
+              "n": 20,
+              "mean": 414.95,
+              "sd": 11.975743027162514
+            },
+            "mean_hold_adc": {
+              "n": 20,
+              "mean": 412.95,
+              "sd": 11.975743027162514
+            },
+            "contact_confirm_ms": {
+              "n": 20,
+              "mean": 750,
+              "sd": 45.65315461516093
+            }
+          },
+          "middle": {
+            "held_permille": {
+              "n": 20,
+              "mean": 313,
+              "sd": 22.501461940809182
+            },
+            "peak_adc": {
+              "n": 20,
+              "mean": 418,
+              "sd": 11.575836902790225
+            },
+            "mean_hold_adc": {
+              "n": 20,
+              "mean": 416.0,
+              "sd": 11.575836902790225
+            },
+            "contact_confirm_ms": {
+              "n": 20,
+              "mean": 626,
+              "sd": 45.002923881618365
+            }
+          },
+          "ring": {
+            "held_permille": {
+              "n": 20,
+              "mean": 404,
+              "sd": 24.148662379867794
+            },
+            "peak_adc": {
+              "n": 20,
+              "mean": 414.3,
+              "sd": 10.418101655544698
+            },
+            "mean_hold_adc": {
+              "n": 20,
+              "mean": 412.3,
+              "sd": 10.418101655544698
+            },
+            "contact_confirm_ms": {
+              "n": 20,
+              "mean": 808,
+              "sd": 48.29732475973559
+            }
+          },
+          "pinky": {
+            "held_permille": {
+              "n": 20,
+              "mean": 448.5,
+              "sd": 23.902213066443956
+            },
+            "peak_adc": {
+              "n": 20,
+              "mean": 415.1,
+              "sd": 11.405907979731612
+            },
+            "mean_hold_adc": {
+              "n": 20,
+              "mean": 413.1,
+              "sd": 11.405907979731612
+            },
+            "contact_confirm_ms": {
+              "n": 20,
+              "mean": 897,
+              "sd": 47.80442613288791
+            }
+          }
+        },
+        "cycle_means": {
+          "held_permille": {
+            "n": 20,
+            "mean": 377.7,
+            "sd": 22.989929145285835
+          },
+          "peak_adc": {
+            "n": 20,
+            "mean": 416.19,
+            "sd": 10.338986003421581
+          },
+          "mean_hold_adc": {
+            "n": 20,
+            "mean": 414.19,
+            "sd": 10.338986003421581
+          },
+          "contact_confirm_ms": {
+            "n": 20,
+            "mean": 755.4,
+            "sd": 45.97985829057167
+          }
+        }
+      }
+    },
+    "audit": {
+      "peak_matches": 200,
+      "command_matches": 200,
+      "mean_pairs": 200,
+      "max_hold_difference": 0.1565557729941247,
+      "confirmation_pairs": 100,
+      "confirmation_matches": 100,
+      "m0_null": 100,
+      "flagged_samples": 0
+    }
+  },
+  "vision": {
+    "schema_version": "vista.hand/1.0",
+    "run_id": "9c6775fd55cf4626aa1a843e610b42cc",
+    "events": 210,
+    "intents": 1,
+    "intent_frames": [
+      99
+    ],
+    "reasons": {
+      "outside_zone": 160,
+      "prediction_only": 7,
+      "centres_disagree": 1,
+      "collecting_observations": 4,
+      "stable_entry": 1,
+      "cooldown_active": 23,
+      "awaiting_exit": 13,
+      "observed_exit": 1
+    }
+  },
+  "trials": [
+    {
+      "case": "Valid entry",
+      "result": "stable_entry",
+      "intents": 1
+    },
+    {
+      "case": "Prediction only",
+      "result": "prediction_only",
+      "intents": 0
+    },
+    {
+      "case": "Lost target",
+      "result": "no_detection",
+      "intents": 0
+    },
+    {
+      "case": "Expired sample",
+      "result": "stale",
+      "intents": 0
+    },
+    {
+      "case": "Reversed time",
+      "result": "out_of_order",
+      "intents": 0
+    },
+    {
+      "case": "Repaired time",
+      "result": "clock_anomaly",
+      "intents": 0
+    },
+    {
+      "case": "Wrong coordinates",
+      "result": "coordinate_mismatch",
+      "intents": 0
+    },
+    {
+      "case": "Millimetres without calibration",
+      "result": "missing_calibration",
+      "intents": 0
+    },
+    {
+      "case": "Excess motion",
+      "result": "excess_motion",
+      "intents": 0
+    }
+  ]
+}

@@ -13,6 +13,7 @@ from .calibration import Calibration
 from .db import Store, encode
 from .engine import Processor
 from .filters import ALGORITHMS, FilterConfig
+from .hand.protocol import MockHandAdapter, Reading, ZoneConfig
 from .model import DetectionConfig, Image, Reference, Sample
 from .scoring import score
 from .sources import SourceError, capture, file_id
@@ -37,9 +38,15 @@ def record(
     saved = 0
     state = None
     try:
+        zone = metadata["config"].get("zone")
+        adapter = MockHandAdapter(rid, ZoneConfig(**zone)) if zone else None
         for image, time_ms in frames:
             sample = processor.step(image, time_ms)
             o = sample.observation
+            if adapter:
+                # Simulated time is the source timeline. No wall-clock or future label enters the gate.
+                measurement = Reading.from_estimate(o, sample.estimates["kalman"], adapter.zone)
+                sample.events.append(adapter.process(measurement, now_ms=o.stamp.t_ms))
             if reference:
                 sample.reference = reference(o.stamp.index)
             if o.status != state:
@@ -93,12 +100,24 @@ def synthetic_run(
     filters: FilterConfig | None = None,
     tolerance_ms: float = DEFAULT_TOLERANCE_MS,
     group: dict | None = None,
+    zone: ZoneConfig | None = None,
+    default_zone: bool = True,
 ) -> str:
     spec = spec or Sequence()
     source = Synthetic(spec)
     detector = detector or DetectionConfig()
     config = settings(detector, tolerance_ms, filters)
     config.update(sequence=asdict(spec), renderer=RENDERER, group=group)
+    if default_zone and zone is None and spec.scene == "demo":
+        zone = ZoneConfig(
+            x=spec.width * 380 / 640,
+            y=spec.height * 170 / 480,
+            w=spec.width * 130 / 640,
+            h=spec.height * 160 / 480,
+        )
+    if zone:
+        zone.check_image(spec.width, spec.height)
+        config["zone"] = asdict(zone)
     identifier = hashlib.sha256((RENDERER + encode(asdict(spec))).encode()).hexdigest()
     meta = dict(
         source="synthetic",

@@ -16,6 +16,7 @@ from . import __version__
 from .calibration import Calibration, fit_plane
 from .db import Store
 from .filters import ALGORITHMS, FilterConfig
+from .hand.protocol import ZoneConfig
 from .model import DetectionConfig
 from .run import synthetic_run, video_run
 from .sources import file_id
@@ -40,6 +41,28 @@ def parser() -> argparse.ArgumentParser:
     demo.add_argument("--frames", type=int, default=210)
     demo.add_argument("--fps", type=float, default=30)
     demo.add_argument("--headless", action="store_true", help="Do not open the offline replay")
+    demo.add_argument(
+        "--zone", type=Path, help="Override virtual zone with a local JSON configuration"
+    )
+    hand = sub.add_parser("hand-demo", help="Run the synthetic vision-to-intent demo")
+    hand.add_argument("--mock", action="store_true", required=True, help="Simulate only")
+    hand.add_argument("--seed", type=int, default=42)
+    hand.add_argument("--zone", type=Path)
+    handlog = sub.add_parser("validate-events", help="Replay and verify a complete hand JSONL log")
+    handlog.add_argument("file", type=Path)
+    handlog.add_argument(
+        "--clock", choices=("synthetic", "video_pts", "monotonic"), default="synthetic"
+    )
+    handlog.add_argument(
+        "--calibration", type=Path, help="Trusted calibration for a plane-coordinate log"
+    )
+    intake = sub.add_parser(
+        "hand-import", help="Import read-only HandSim CSVs from a directory or ZIP"
+    )
+    source = intake.add_mutually_exclusive_group(required=True)
+    source.add_argument("--fixture", action="store_true", help="Use the built-in synthetic example")
+    source.add_argument("--input", type=Path, help="HandSim root directory or ZIP archive")
+    intake.add_argument("--reference", action="store_true", help="Check full v1 reference counts")
     video = sub.add_parser("analyze", help="Analyse a local video, saving numeric tracks only")
     video.add_argument("--video", type=Path, required=True)
     video.add_argument("--labels", type=Path)
@@ -111,6 +134,8 @@ def repeat_run(store: Store, args: argparse.Namespace) -> str:
             filters=filters,
             tolerance_ms=cfg["tolerance_ms"],
             group=cfg.get("group"),
+            zone=ZoneConfig(**cfg["zone"]) if cfg.get("zone") else None,
+            default_zone=False,
         )
     if not args.video or file_id(args.video) != meta["input_id"]:
         raise ValueError("Supply the original --video. Its digest must match the run.")
@@ -165,6 +190,16 @@ def execute(args: argparse.Namespace) -> int:
     cv2.setNumThreads(1)
     home = args.home.expanduser()
     db = home / "vista.sqlite3"
+    if args.task == "validate-events":
+        from .hand.validation import validate_file
+
+        calibration = Calibration.load(args.calibration) if args.calibration else None
+        print(
+            json.dumps(
+                validate_file(args.file, clock=args.clock, calibration=calibration), indent=2
+            )
+        )
+        return 0
     if args.task == "association":
         from uuid import uuid4
 
@@ -187,6 +222,16 @@ def execute(args: argparse.Namespace) -> int:
         serve(db, args.port, not args.no_browser)
         return 0
     with Store(db) as store:
+        if args.task == "hand-import":
+            from .hand.files import read_pair
+            from .hand.importer import import_pair
+
+            print(
+                json.dumps(
+                    import_pair(store, read_pair(args.input), reference=args.reference), indent=2
+                )
+            )
+            return 0
         if args.task == "benchmark":
             from .benchmark import benchmark
 
@@ -201,13 +246,24 @@ def execute(args: argparse.Namespace) -> int:
             result = store.audit(args.run_id)
             print(json.dumps(result, indent=2))
             return 0 if result["consistent"] else 1
-        if args.task in ("demo", "analyze"):
+        if args.task == "hand-demo":
+            rid = synthetic_run(
+                store,
+                Sequence(seed=args.seed),
+                zone=ZoneConfig(**_read(args.zone)) if args.zone else None,
+            )
+        elif args.task in ("demo", "analyze"):
             detector = (
                 DetectionConfig(**_read(args.detector)) if args.detector else DetectionConfig()
             )
             if args.task == "demo":
                 spec = Sequence(args.scene, args.seed, args.frames, args.fps)
-                rid = synthetic_run(store, spec, detector=detector)
+                rid = synthetic_run(
+                    store,
+                    spec,
+                    detector=detector,
+                    zone=ZoneConfig(**_read(args.zone)) if args.zone else None,
+                )
             else:
                 mapping = Calibration.load(args.calibration) if args.calibration else None
                 rid = video_run(
@@ -230,6 +286,12 @@ def execute(args: argparse.Namespace) -> int:
     print("run_id", rid)
     for f in ("replay.html", "report.pdf", "tracks.csv", "metrics.csv", "config.json"):
         print(directory / f)
+    if exp.meta["config"].get("zone"):
+        from .hand.validation import validate_file
+
+        events = directory / "hand-events.jsonl"
+        print(events)
+        print(json.dumps(validate_file(events), indent=2))
     if args.task == "demo" and not args.headless:
         webbrowser.open((directory / "replay.html").resolve().as_uri())
     return 0

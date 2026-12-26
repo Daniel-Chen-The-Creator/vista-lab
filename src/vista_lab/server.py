@@ -10,12 +10,16 @@ import webbrowser
 from collections import OrderedDict
 from contextlib import suppress
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from io import BytesIO
 from pathlib import Path
 from urllib.parse import urlsplit
 
 from .db import Store, encode
 from .exports import export, zip_export
+from .hand.files import read_zip
 from .hand.fixture import FIXTURE, fixture
+from .hand.importer import batches, get_cycle, import_pair
+from .hand.protocol import ZoneConfig
 from .live import LiveCamera
 from .model import DetectionConfig
 from .replay import page, picture, view
@@ -36,7 +40,12 @@ class Workbench(ThreadingHTTPServer):
         self.cache_lock = threading.Lock()
         self.writer = threading.Lock()
         with Store(db) as store:
-            if not any(r["status"] == "complete" and r["scene"] == "demo" for r in store.runs()):
+            if not any(
+                r["status"] == "complete"
+                and r["scene"] == "demo"
+                and store.info(r["run_id"])["config"].get("zone")
+                for r in store.runs()
+            ):
                 synthetic_run(store)
         super().__init__(("127.0.0.1", port), Handler)
         self.url = f"http://127.0.0.1:{self.server_port}"
@@ -107,19 +116,30 @@ class Handler(BaseHTTPRequestHandler):
                         obj = self.read_json()
                         spec = Sequence(scene=obj["scene"], seed=obj["seed"])
                         rid = synthetic_run(
-                            store, spec, detector=DetectionConfig(**obj["detector"])
+                            store,
+                            spec,
+                            detector=DetectionConfig(**obj["detector"]),
+                            zone=ZoneConfig(**obj["zone"]) if obj.get("zone") else None,
                         )
                         return self.json({"run_id": rid})
+                    if path == "/api/hand/import":
+                        pair = read_zip(BytesIO(self.read_body(64 << 20)))
+                        return self.json(import_pair(store, pair))
                     if path == "/api/video":
                         return self.video_route(store)
             finally:
                 self.server.writer.release()
         else:
-            if path == "/api/hand/batches":
-                return self.json([FIXTURE])
             if path == "/api/hand/batch/fixture":
                 return self.json(fixture())
             with Store(self.server.database) as store:
+                if path == "/api/hand/batches":
+                    return self.json([FIXTURE, *batches(store)])
+                match = re.fullmatch(r"/api/hand/batch/([a-f0-9]{64})(?:/([0-9]{1,16}))?", path)
+                if match:
+                    return self.json(
+                        get_cycle(store, match[1], int(match[2]) if match[2] else None)
+                    )
                 if path == "/api/runs":
                     return self.json(store.runs())
                 if path == "/api/groups":
