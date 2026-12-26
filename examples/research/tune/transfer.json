@@ -1,0 +1,137 @@
+{
+  "configuration": {
+    "development": [
+      {
+        "input_id": "ce7adeb0559532fbeffd56cc1497fdb71b8d9f36b9d2d76af8a9ef1a4a198e1b",
+        "labels_id": "a4e97ff7dbc16ee42fe0fe76bb3b1839b93c8bbd78faaf0db5dd7eab5532b5c1",
+        "name": "ball1"
+      }
+    ],
+    "estimator_grid": {
+      "acceleration_sd_px_s2": [
+        400.0,
+        120.0,
+        1200.0
+      ],
+      "ema_tau_ms": [
+        90.0,
+        35.0,
+        12.0
+      ],
+      "measurement_sd_px": [
+        1.8,
+        0.8,
+        3.2
+      ]
+    },
+    "held": [
+      {
+        "input_id": "a2ec1c2ac4cfadad3dda83515c0aa13bb4baad16cf99f32ce88cd8f7cef4c539",
+        "labels_id": "4ae8e4a3d26d068a86bcccfb6e58c765dc281688714c1b1fc60f016a91995183",
+        "name": "ball2"
+      }
+    ],
+    "hue": 171,
+    "kalman_weight": 0.75,
+    "miss_px": 25.0,
+    "preset": {
+      "algorithms": {
+        "ema": "1.0",
+        "kalman": "1.0",
+        "raw": "1.0"
+      },
+      "detector": {
+        "association": "trend",
+        "coast_ms": 350.0,
+        "gate_margin_px": 18.0,
+        "hue_high": 2,
+        "hue_low": 160,
+        "max_speed_px_s": 800.0,
+        "min_area_px2": 100,
+        "min_circularity": 0.7,
+        "saturation_min": 65,
+        "shape": "blur",
+        "value_min": 35
+      },
+      "filter": {
+        "acceleration_sd_px_s2": 1200.0,
+        "ema_tau_ms": 12.0,
+        "initial_speed_sd_px_s": 300.0,
+        "measurement_sd_px": 0.8
+      },
+      "format": "vista.preset/1"
+    },
+    "seed": 4100,
+    "selection": "mean development loss, then candidate order",
+    "source": "Local video"
+  },
+  "manifest": "https://data.votchallenge.net/vot2016/main/description.json",
+  "summary": {
+    "baseline": {
+      "acceleration_sd_px_s2": 400.0,
+      "candidate": 1,
+      "ema_capped_px": 25.0,
+      "ema_tau_ms": 90.0,
+      "extra": 0.0,
+      "kalman_capped_px": 25.0,
+      "loss_px": 25.0,
+      "measurement_sd_px": 1.8,
+      "profile": "Default",
+      "rank": 109,
+      "raw_capped_px": 25.0,
+      "raw_coverage": 0.0
+    },
+    "candidates": 162,
+    "change_px": 0.0,
+    "default_coverage": 0.07317073170731703,
+    "default_loss_px": 25.0,
+    "dev_count": 1,
+    "held_count": 1,
+    "improved": 0,
+    "profile_count": 6,
+    "relative_gain": 0.0,
+    "selected_coverage": 0.09756097560975607,
+    "selected_loss_px": 25.0,
+    "winner": {
+      "acceleration_sd_px_s2": 1200.0,
+      "candidate": 159,
+      "ema_capped_px": 6.935553677622197,
+      "ema_tau_ms": 12.0,
+      "extra": 0.0,
+      "kalman_capped_px": 6.778944204671015,
+      "loss_px": 7.068228107916902,
+      "measurement_sd_px": 0.8,
+      "profile": "Blur",
+      "rank": 1,
+      "raw_capped_px": 8.068754247949263,
+      "raw_coverage": 0.8380952380952381
+    },
+    "worse": 0
+  },
+  "transfer": {
+    "change_px": 0.0,
+    "clip": 1,
+    "default_ema_capped_px": 25.0,
+    "default_ema_rmse_px": 519.7747556242809,
+    "default_hidden_detections": 0,
+    "default_kalman_capped_px": 25.0,
+    "default_kalman_coverage": 0.5609756097560976,
+    "default_kalman_rmse_px": 519.7747556242809,
+    "default_loss_px": 25.0,
+    "default_raw_capped_px": 25.0,
+    "default_raw_coverage": 0.07317073170731703,
+    "frames": 41,
+    "hidden": 0,
+    "scene": "ball2",
+    "selected_ema_capped_px": 25.0,
+    "selected_ema_rmse_px": 583.688769129157,
+    "selected_hidden_detections": 0,
+    "selected_kalman_capped_px": 25.0,
+    "selected_kalman_coverage": 0.6097560975609756,
+    "selected_kalman_rmse_px": 599.508713852731,
+    "selected_loss_px": 25.0,
+    "selected_raw_capped_px": 25.0,
+    "selected_raw_coverage": 0.09756097560975607,
+    "visible": 41
+  }
+}

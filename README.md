@@ -17,6 +17,7 @@ Install the current source and select **Research modes** in the workbench. See t
 | Video annotation and evaluation | `python -m vista_lab review --example` | [Motion blur on two real recordings](output/pdf/VISTA-Lab-Video-Evaluation.pdf) |
 | Multi-target tracking | `python -m vista_lab multi --example` | [Identity at a crossing](output/pdf/VISTA-Lab-Multi-Target.pdf) |
 | Synchronized replay | `python -m vista_lab sync --example` | [Visual and simulation clocks](output/pdf/VISTA-Lab-Synchronized-Replay.pdf) |
+| Automatic parameter search | `python -m vista_lab tune --example` | [Held-out comparison](output/pdf/VISTA-Lab-Parameter-Search.pdf) |
 
 ## Start in a browser
 

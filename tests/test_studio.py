@@ -169,3 +169,50 @@ def test_synchronized_replay(studio, tmp_path):
     expect(page.locator("#syncSummary")).to_contain_text("600 outside")
     page.click("#syncEdit")
     responsive(page)
+
+
+@pytest.mark.browser
+def test_tuning_ui(studio, tmp_path):
+    from playwright.sync_api import expect
+    from test_tune import record
+
+    from vista_lab.research.preset import Preset
+
+    page, url = studio
+    page.goto(url + "tune")
+    ready(page)
+    expect(page.locator("#tuneRank tbody tr")).to_have_count(162)
+    expect(page.locator("#tuneReading")).to_contain_text("15 improved")
+    page.select_option("#tuneGroup", "Narrow")
+    expect(page.locator("#tuneRank tbody tr")).to_have_count(27)
+    with page.expect_download() as download:
+        page.locator('#tuneLinks a[href$="preset.json"]').click()
+    exported = download.value.path()
+    preset = Preset.read(exported)
+    assert preset.filters.ema_tau_ms == 12
+    page.set_input_files("#tuneRestore", exported)
+    ready(page)
+    expect(page.locator("#tuneChosen")).to_contain_text("Imported")
+    page.click("#tuneDemo")
+    ready(page)
+    expect(page.locator("#tuneRun a")).to_be_visible()
+    page.select_option("#tuneInput", "open")
+    dev = record(tmp_path, "development", 32)
+    test = record(tmp_path, "test", 76)
+    for field, path in [
+        ("Dev", dev.video),
+        ("DevCSV", dev.labels),
+        ("Test", test.video),
+        ("TestCSV", test.labels),
+    ]:
+        page.set_input_files("#tune" + field, path)
+    page.click("#tuneStart")
+    ready(page)
+    expect(page.locator("#tuneSource")).to_contain_text("Local video")
+    page.set_input_files("#tuneTry", test.video)
+    ready(page)
+    expect(page.locator("#tuneRun a")).to_be_visible()
+    rid = page.locator("#tuneRun a").get_attribute("href").split("=")[1]
+    responsive(page)
+    page.locator("#tuneRun a").click()
+    expect(page.locator("#runs")).to_have_value(rid)

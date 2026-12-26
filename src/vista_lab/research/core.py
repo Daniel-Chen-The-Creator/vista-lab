@@ -21,6 +21,7 @@ MODES = {
     "review": "Video annotation",
     "multi": "Multi-target tracking",
     "sync": "Synchronized replay",
+    "tune": "Parameter search",
 }
 KEY = re.compile("[0-9a-f]{32}")
 
@@ -55,6 +56,7 @@ class Study:
     tables: dict[str, Rows]
     render: Callable[[Study, Path], None]
     detail: dict = field(default_factory=dict)
+    artifacts: dict[str, dict] = field(default_factory=dict)
 
     def save(self, home: Path) -> Path:
         """Expose a study only after its report, manifest and data agree."""
@@ -70,6 +72,7 @@ class Study:
             configuration=self.configuration,
             summary=self.summary,
             tables=list(self.tables),
+            artifacts=list(self.artifacts),
         )
         with TemporaryDirectory(dir=root) as temp:
             staging = Path(temp) / key
@@ -81,6 +84,10 @@ class Study:
                 if not re.fullmatch("[a-z_]+", name):
                     raise ValueError("Invalid table name")
                 rows_csv(staging / f"{name}.csv", table)
+            for name, obj in self.artifacts.items():
+                if not re.fullmatch("[a-z_]+", name) or name in ("data", "study"):
+                    raise ValueError("Invalid study artifact name")
+                (staging / f"{name}.json").write_text(encode(obj) + "\n", encoding="utf-8")
             self.render(self, staging / "report.pdf")
             staging.rename(root / key)
         return root / key

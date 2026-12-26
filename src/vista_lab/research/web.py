@@ -14,13 +14,16 @@ from ..hand.files import read_zip
 from ..hand.importer import import_pair
 from ..model import DetectionConfig
 from ..replay import WEB
-from ..run import video_run
+from ..run import synthetic_run, video_run
 from ..synthetic import RENDERER, Sequence, Synthetic
 from .core import history, manifest
 from .media import MAX_BYTES, Preview
 from .multi import TrackConfig, run_multi
+from .preset import Preset
 from .review import as_rows, csv_labels, demo_clip, draft, evaluate, read_rows
 from .sync import Clock, catalog, synchronize
+from .tune import Search, run_search
+from .tune_inputs import Recording
 
 
 def studio_page():
@@ -34,7 +37,15 @@ def studio_page():
         .replace("/*STYLE*/", joined(["style.css", "studio.css"]))
         .replace(
             "/*SCRIPT*/",
-            joined(["studio.js", "studio-review.js", "studio-multi.js", "studio-sync.js"]),
+            joined(
+                [
+                    "studio.js",
+                    "studio-review.js",
+                    "studio-multi.js",
+                    "studio-sync.js",
+                    "studio-tune.js",
+                ]
+            ),
         )
     ).encode()
 
@@ -72,7 +83,8 @@ def get(api, path):
     if frame:
         return api.respond(api.server.memory.frame(frame[1], int(frame[2])), "image/jpeg")
     request = re.fullmatch(
-        r"/api/studio/study/([0-9a-f]{32})/(bundle\.zip|report\.pdf|study\.json|[a-z_]+\.csv)", path
+        r"/api/studio/study/([0-9a-f]{32})/(bundle\.zip|report\.pdf|(?:study|preset|detector|filters)\.json|[a-z_]+\.csv)",
+        path,
     )
     if request:
         return result_file(api, home / "research" / request[1], request[2])
@@ -241,6 +253,29 @@ def sync_route(api, store, action):
     return saved(api, study, preview=rid if cached else None)
 
 
+def tune_route(api, store, action):
+    if action == "example":
+        return saved(api, run_search(Search(**api.read_json())))
+    if action == "open":
+        with TemporaryDirectory(dir=store.path.parent) as d:
+            cfg, files = parts(api, d, ["development.video", "dev.csv", "held.video", "held.csv"])
+            if max(files[1].stat().st_size, files[3].stat().st_size) > 2_000_000:
+                raise ValueError("Each reference CSV must be under 2 MB.")
+            study = run_search(
+                Search(**cfg),
+                development=[Recording("video", video=files[0], labels=files[1])],
+                held=[Recording("video", video=files[2], labels=files[3])],
+            )
+        return saved(api, study)
+    if action in ("apply", "validate"):
+        preset = Preset.parse(api.read_json())
+        if action == "validate":
+            return preset.to_dict()
+        rid = synthetic_run(store, detector=preset.detector, filters=preset.filters)
+        return dict(run_id=rid)
+    raise ValueError("Unknown tuning request")
+
+
 def post(api, store, path):
     if path.startswith("/api/studio/review/"):
         return review_route(api, store, path.rsplit("/", 1)[1])
@@ -248,4 +283,6 @@ def post(api, store, path):
         return multi_route(api, store, path.endswith("/example"))
     if path.startswith("/api/studio/sync/"):
         return sync_route(api, store, path.rsplit("/", 1)[1])
+    if path.startswith("/api/studio/tune/"):
+        return tune_route(api, store, path.rsplit("/", 1)[1])
     raise ValueError("Unknown research mode")

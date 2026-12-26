@@ -541,3 +541,89 @@ a.brand {
     grid-template-columns: minmax(0, 1fr);
   }
 }
+#tuneGroup {
+  max-width: 190px;
+}
+#tuneRankPanel .scroll {
+  max-height: 434px;
+}
+#tuneRank thead th {
+  position: sticky;
+  top: 0;
+  background: white;
+  z-index: 1;
+}
+#tuneRank tbody tr:first-child {
+  background: #e5f3ff;
+  font-weight: 600;
+}
+#tuneRank td {
+  font-variant-numeric: tabular-nums;
+}
+#studio .stack .headRow {
+  flex-wrap: wrap;
+}
+#studio .stack .tools {
+  margin-bottom: 0;
+}
+#studio .stack .scroll {
+  min-width: 0;
+}
+#tuneBars {
+  display: grid;
+  gap: 7px;
+}
+.dotKey {
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #222f40;
+  margin: 0 4px;
+}
+.dotKey.blue {
+  background: #3899df;
+}
+.comparisonRow {
+  font-size: 12px;
+  display: grid;
+  align-items: center;
+  grid-template-columns: 145px minmax(10px, 1fr) 109px;
+  gap: 13px;
+  line-height: 1.45;
+}
+.comparisonRow > span:last-child {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.lossLane {
+  display: grid;
+  gap: 2px;
+}
+.lossLane span {
+  height: 5px;
+  border-radius: 1px 4px 4px 1px;
+  background: #222f40;
+}
+.lossLane .chosen {
+  background: #3899df;
+}
+#tuneLocal input {
+  max-width: 100%;
+}
+@media (max-width: 600px) {
+  .comparisonRow {
+    grid-template-columns: minmax(0, 1fr) 116px;
+    gap: 4px;
+  }
+  .comparisonRow .lossLane {
+    grid-column: 1/-1;
+    grid-row: 2;
+  }
+  #tuneBars {
+    gap: 11px;
+  }
+  #tuneGroup {
+    max-width: 100%;
+  }
+}

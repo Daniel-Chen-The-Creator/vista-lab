@@ -1,0 +1,7 @@
+profile,hue_low,hue_high,saturation_min,value_min,min_area_px2,min_circularity,max_speed_px_s,gate_margin_px,coast_ms,shape,association
+Default,4,26,125,75,165.0,0.7,800.0,18.0,350.0,disc,trend
+Small,4,26,95,35,75,0.7,800.0,18.0,350.0,disc,trend
+Narrow,9,21,110,55,85,0.7,800.0,18.0,350.0,disc,trend
+Dim,4,26,65,30,75,0.7,800.0,18.0,350.0,disc,trend
+Large,179,31,75,50,165,0.7,800.0,18.0,350.0,disc,trend
+Blur,4,26,65,35,100,0.7,800.0,18.0,350.0,blur,trend

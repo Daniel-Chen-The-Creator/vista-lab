@@ -15,8 +15,11 @@ from ..model import DetectionConfig
 from ..run import synthetic_run, video_run
 from .core import MODES, Study
 from .multi import TrackConfig, run_multi
+from .preset import Preset
 from .review import demo_clip, evaluate
 from .sync import Clock, synchronize
+from .tune import Search, run_search
+from .tune_inputs import Recording
 
 
 def register(sub):
@@ -25,7 +28,9 @@ def register(sub):
     choice.add_argument("--video", type=Path)
     choice.add_argument("--example", action="store_true")
     review.add_argument("--labels", type=Path)
-    review.add_argument("--detector", type=Path)
+    profile = review.add_mutually_exclusive_group()
+    profile.add_argument("--detector", type=Path)
+    profile.add_argument("--preset", type=Path)
     review.add_argument("--threshold", type=float, default=5.0)
     multi = sub.add_parser("multi", help="Associate, inspect and score multiple coloured targets")
     src = multi.add_mutually_exclusive_group(required=True)
@@ -60,6 +65,21 @@ def register(sub):
     sync.add_argument("--second-frame", type=int)
     sync.add_argument("--second-ms", type=float)
 
+    tune = sub.add_parser(
+        "tune", help="Select a tracking preset using separate labelled recordings"
+    )
+    choice = tune.add_mutually_exclusive_group(required=True)
+    choice.add_argument("--example", action="store_true")
+    choice.add_argument(
+        "--development", type=Path, nargs=2, action="append", metavar=("VIDEO", "LABELS")
+    )
+    tune.add_argument(
+        "--held-out", type=Path, nargs=2, action="append", metavar=("VIDEO", "LABELS")
+    )
+    tune.add_argument("--seed", type=int, default=4100)
+    tune.add_argument("--miss-px", type=float, default=25.0)
+    tune.add_argument("--kalman-weight", type=float, default=0.75)
+
 
 def detector(path: Path | None):
     return (
@@ -78,7 +98,10 @@ def compute(args: argparse.Namespace, store: Store) -> Study:
         with TemporaryDirectory(dir=store.path.parent) as folder:
             path = args.video or Path(folder) / "fixture.avi"
             refs = demo_clip(path) if args.example else {}
-            exp = store.load(video_run(store, path, detector=detector(args.detector)))
+            preset = Preset.read(args.preset) if args.preset else Preset(detector(args.detector))
+            exp = store.load(
+                video_run(store, path, detector=preset.detector, filters=preset.filters)
+            )
         if args.labels:
             refs = read_labels(args.labels, exp.meta["width"], exp.meta["height"])
         return evaluate(
@@ -114,6 +137,19 @@ def compute(args: argparse.Namespace, store: Store) -> Study:
         return synchronize(
             store, store.load(rid), batch_id=batch, mode=args.mode, cycle=args.cycle, clock=clock
         )
+    if args.task == "tune":
+        params = Search(args.seed, args.miss_px, args.kalman_weight)
+        if args.example and not args.held_out:
+            return run_search(params)
+        if not args.development or not args.held_out:
+            raise ValueError(
+                "Use --example alone or supply both --development VIDEO LABELS and --held-out VIDEO LABELS."
+            )
+
+        def inputs(pairs):
+            return [Recording("video", video=video, labels=labels) for video, labels in pairs]
+
+        return run_search(params, development=inputs(args.development), held=inputs(args.held_out))
     raise ValueError("Unknown research mode")
 
 

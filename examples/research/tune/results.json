@@ -1,0 +1,380 @@
+{
+  "configuration": {
+    "development": [
+      {
+        "input_id": "synthetic:21e0205abbb98214c909dcdcf3588ad421896f94c1455d513f7812768f32d7b9",
+        "labels_id": null,
+        "name": "turn",
+        "spec": {
+          "fps": 30,
+          "frames": 75,
+          "height": 288,
+          "radius": 11,
+          "scene": "turn",
+          "seed": 4100,
+          "width": 384
+        }
+      },
+      {
+        "input_id": "synthetic:cbc6909a7d20613f05c9afadf735c5b8ea5c98538b2e5c9a916d0404536b0c10",
+        "labels_id": null,
+        "name": "brightness",
+        "spec": {
+          "fps": 30,
+          "frames": 75,
+          "height": 288,
+          "radius": 10,
+          "scene": "brightness",
+          "seed": 4101,
+          "width": 384
+        }
+      },
+      {
+        "input_id": "synthetic:4c2a878a97db288a080cdf0e73b527e304137794704c79adb48ca7e59143c114",
+        "labels_id": null,
+        "name": "distractor",
+        "spec": {
+          "fps": 30,
+          "frames": 75,
+          "height": 288,
+          "radius": 10,
+          "scene": "distractor",
+          "seed": 4102,
+          "width": 384
+        }
+      },
+      {
+        "input_id": "synthetic:ea74815eae51d09f0fb9e270ed893e3b33ce0baa0f389bb04032dab127197f76",
+        "labels_id": null,
+        "name": "short_occlusion",
+        "spec": {
+          "fps": 30,
+          "frames": 75,
+          "height": 288,
+          "radius": 11,
+          "scene": "short_occlusion",
+          "seed": 4103,
+          "width": 384
+        }
+      },
+      {
+        "input_id": "synthetic:1d5a5440894dbcd194cb644f44b2d8d2aea35b050520e60871e168f9dcc7da30",
+        "labels_id": null,
+        "name": "stationary",
+        "spec": {
+          "fps": 30,
+          "frames": 75,
+          "height": 288,
+          "radius": 6,
+          "scene": "stationary",
+          "seed": 4104,
+          "width": 384
+        }
+      }
+    ],
+    "estimator_grid": {
+      "acceleration_sd_px_s2": [
+        400.0,
+        120.0,
+        1200.0
+      ],
+      "ema_tau_ms": [
+        90.0,
+        35.0,
+        12.0
+      ],
+      "measurement_sd_px": [
+        1.8,
+        0.8,
+        3.2
+      ]
+    },
+    "held": [
+      {
+        "input_id": "synthetic:0d76fc9ce9f66596a6cb5e06b84a15646a5c3f30f61fb063bb99306e1d7f55eb",
+        "labels_id": null,
+        "name": "turn",
+        "spec": {
+          "fps": 30,
+          "frames": 75,
+          "height": 288,
+          "radius": 11,
+          "scene": "turn",
+          "seed": 4200,
+          "width": 384
+        }
+      },
+      {
+        "input_id": "synthetic:dc00521a93e702cc8420588eb802c6176e31530a408cb5d3be3e562bae58c97a",
+        "labels_id": null,
+        "name": "brightness",
+        "spec": {
+          "fps": 30,
+          "frames": 75,
+          "height": 288,
+          "radius": 10,
+          "scene": "brightness",
+          "seed": 4201,
+          "width": 384
+        }
+      },
+      {
+        "input_id": "synthetic:03779e61c33ee5e4eb623f9a4b8aee6eaab28fd55153fb6c1e5385e9d5b5767e",
+        "labels_id": null,
+        "name": "distractor",
+        "spec": {
+          "fps": 30,
+          "frames": 75,
+          "height": 288,
+          "radius": 10,
+          "scene": "distractor",
+          "seed": 4202,
+          "width": 384
+        }
+      },
+      {
+        "input_id": "synthetic:aaa7739bbf687c37020d0c12cafd20c820ba99d4f23cffcba620488f08e20a0d",
+        "labels_id": null,
+        "name": "short_occlusion",
+        "spec": {
+          "fps": 30,
+          "frames": 75,
+          "height": 288,
+          "radius": 11,
+          "scene": "short_occlusion",
+          "seed": 4203,
+          "width": 384
+        }
+      },
+      {
+        "input_id": "synthetic:7716b10d73bfcf8078113d5bdf1df193e788be8c94e874b6fa13e8c93ddea7da",
+        "labels_id": null,
+        "name": "stationary",
+        "spec": {
+          "fps": 30,
+          "frames": 75,
+          "height": 288,
+          "radius": 6,
+          "scene": "stationary",
+          "seed": 4204,
+          "width": 384
+        }
+      },
+      {
+        "input_id": "synthetic:2a3df754239b838dbd1587a36f85e268c464d15dcdda88505ffc6e3a31f67f9a",
+        "labels_id": null,
+        "name": "turn",
+        "spec": {
+          "fps": 30,
+          "frames": 75,
+          "height": 288,
+          "radius": 11,
+          "scene": "turn",
+          "seed": 4300,
+          "width": 384
+        }
+      },
+      {
+        "input_id": "synthetic:115821b957faffae034dc74c3bc3d7e2fb03318f5a82c4a4d52d7c9f39dba62c",
+        "labels_id": null,
+        "name": "brightness",
+        "spec": {
+          "fps": 30,
+          "frames": 75,
+          "height": 288,
+          "radius": 10,
+          "scene": "brightness",
+          "seed": 4301,
+          "width": 384
+        }
+      },
+      {
+        "input_id": "synthetic:01385887246f4799921240f0ed6e11c2ab453b9c46319dc52dbaed627817879c",
+        "labels_id": null,
+        "name": "distractor",
+        "spec": {
+          "fps": 30,
+          "frames": 75,
+          "height": 288,
+          "radius": 10,
+          "scene": "distractor",
+          "seed": 4302,
+          "width": 384
+        }
+      },
+      {
+        "input_id": "synthetic:bdcb8ca05100bce463ece4c93a40d45cf6663308ca20f0adf74f4e043dee21fc",
+        "labels_id": null,
+        "name": "short_occlusion",
+        "spec": {
+          "fps": 30,
+          "frames": 75,
+          "height": 288,
+          "radius": 11,
+          "scene": "short_occlusion",
+          "seed": 4303,
+          "width": 384
+        }
+      },
+      {
+        "input_id": "synthetic:8eea9116a5457f57bf35d370e5b77e5c9b7c158d30df54215632216a8d220058",
+        "labels_id": null,
+        "name": "stationary",
+        "spec": {
+          "fps": 30,
+          "frames": 75,
+          "height": 288,
+          "radius": 6,
+          "scene": "stationary",
+          "seed": 4304,
+          "width": 384
+        }
+      },
+      {
+        "input_id": "synthetic:3e0d995dcc803c15b832c9f72a334632d1612128a98da78ee0137c59fe226218",
+        "labels_id": null,
+        "name": "turn",
+        "spec": {
+          "fps": 30,
+          "frames": 75,
+          "height": 288,
+          "radius": 11,
+          "scene": "turn",
+          "seed": 4400,
+          "width": 384
+        }
+      },
+      {
+        "input_id": "synthetic:041723ab07319d4e6c8ca1066a4ce6d94546e962eca79d09d12d469742602470",
+        "labels_id": null,
+        "name": "brightness",
+        "spec": {
+          "fps": 30,
+          "frames": 75,
+          "height": 288,
+          "radius": 10,
+          "scene": "brightness",
+          "seed": 4401,
+          "width": 384
+        }
+      },
+      {
+        "input_id": "synthetic:092de1e581e6568b31c7b7e3033ccab4d35ed501656c4b999c579f2d123a4582",
+        "labels_id": null,
+        "name": "distractor",
+        "spec": {
+          "fps": 30,
+          "frames": 75,
+          "height": 288,
+          "radius": 10,
+          "scene": "distractor",
+          "seed": 4402,
+          "width": 384
+        }
+      },
+      {
+        "input_id": "synthetic:228b4ac6ee0f64214f15ef0d5dc9f8d802bce0c3d2e9d6c655f4838b4783c64a",
+        "labels_id": null,
+        "name": "short_occlusion",
+        "spec": {
+          "fps": 30,
+          "frames": 75,
+          "height": 288,
+          "radius": 11,
+          "scene": "short_occlusion",
+          "seed": 4403,
+          "width": 384
+        }
+      },
+      {
+        "input_id": "synthetic:6da8f3eb5ad0a03ea821b77ef4b48464237423dbbc6142861d91dcba4b59c0db",
+        "labels_id": null,
+        "name": "stationary",
+        "spec": {
+          "fps": 30,
+          "frames": 75,
+          "height": 288,
+          "radius": 6,
+          "scene": "stationary",
+          "seed": 4404,
+          "width": 384
+        }
+      }
+    ],
+    "hue": 15,
+    "kalman_weight": 0.75,
+    "miss_px": 25.0,
+    "preset": {
+      "algorithms": {
+        "ema": "1.0",
+        "kalman": "1.0",
+        "raw": "1.0"
+      },
+      "detector": {
+        "association": "trend",
+        "coast_ms": 350.0,
+        "gate_margin_px": 18.0,
+        "hue_high": 26,
+        "hue_low": 4,
+        "max_speed_px_s": 800.0,
+        "min_area_px2": 100,
+        "min_circularity": 0.7,
+        "saturation_min": 65,
+        "shape": "blur",
+        "value_min": 35
+      },
+      "filter": {
+        "acceleration_sd_px_s2": 120.0,
+        "ema_tau_ms": 12.0,
+        "initial_speed_sd_px_s": 300.0,
+        "measurement_sd_px": 0.8
+      },
+      "format": "vista.preset/1"
+    },
+    "seed": 4100,
+    "selection": "mean development loss, then candidate order",
+    "source": "Synthetic"
+  },
+  "summary": {
+    "baseline": {
+      "acceleration_sd_px_s2": 400.0,
+      "candidate": 1,
+      "ema_capped_px": 13.961284716579087,
+      "ema_tau_ms": 90.0,
+      "extra": 0.0,
+      "kalman_capped_px": 6.1731149826163065,
+      "loss_px": 8.121995315285568,
+      "measurement_sd_px": 1.8,
+      "profile": "Default",
+      "rank": 153,
+      "raw_capped_px": 8.129346911999832,
+      "raw_coverage": 0.736
+    },
+    "candidates": 162,
+    "change_px": -6.149295788843304,
+    "default_coverage": 0.7368888888888888,
+    "default_loss_px": 8.235329948966694,
+    "dev_count": 5,
+    "held_count": 15,
+    "improved": 15,
+    "profile_count": 6,
+    "relative_gain": 0.7466969540928801,
+    "selected_coverage": 1.0,
+    "selected_loss_px": 2.08603416012339,
+    "winner": {
+      "acceleration_sd_px_s2": 120.0,
+      "candidate": 158,
+      "ema_capped_px": 2.256479376201535,
+      "ema_tau_ms": 12.0,
+      "extra": 0.0,
+      "kalman_capped_px": 1.7689159524930858,
+      "loss_px": 1.987419283740745,
+      "measurement_sd_px": 0.8,
+      "profile": "Blur",
+      "rank": 1,
+      "raw_capped_px": 2.3738691850229316,
+      "raw_coverage": 1.0
+    },
+    "worse": 0
+  }
+}

@@ -14,6 +14,7 @@ ROOT = Path(__file__).resolve().parents[1]
 REPORTS = {
     "multi": ("Multi-Target", ["scores", "identities"]),
     "sync": ("Synchronized-Replay", ["contacts", "fingers"]),
+    "tune": ("Parameter-Search", ["ranking", "heldout", "profiles"]),
 }
 
 
@@ -30,6 +31,10 @@ def build(mode):
     )
     for table in tables:
         rows_csv(dest / f"{table}.csv", study.tables[table])
+    if "preset" in study.artifacts:
+        (dest / "preset.json").write_text(
+            json.dumps(study.artifacts["preset"], indent=2, sort_keys=True) + "\n", encoding="utf-8"
+        )
     report = ROOT / "output/pdf" / f"VISTA-Lab-{name}.pdf"
     study.render(study, report)
     print(report.name)

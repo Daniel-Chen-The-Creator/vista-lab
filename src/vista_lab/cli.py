@@ -18,6 +18,7 @@ from .db import Store
 from .filters import ALGORITHMS, FilterConfig
 from .hand.protocol import ZoneConfig
 from .model import DetectionConfig
+from .research.preset import Preset
 from .run import synthetic_run, video_run
 from .sources import file_id
 from .synthetic import RENDERER, SCENES, Sequence
@@ -25,7 +26,7 @@ from .synthetic import RENDERER, SCENES, Sequence
 
 def parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(
-        prog="vista-lab", description="Offline single-target vision experiments"
+        prog="vista-lab", description="Offline vision, motion and simulation experiments"
     )
     p.add_argument("--version", action="version", version=__version__)
     p.add_argument(
@@ -84,7 +85,11 @@ def parser() -> argparse.ArgumentParser:
     repeat.add_argument("--video", type=Path)
     repeat.add_argument("--labels", type=Path)
     for cmd in (demo, video):
-        cmd.add_argument(
+        settings = cmd.add_mutually_exclusive_group()
+        settings.add_argument(
+            "--preset", type=Path, help="Use a complete detector and filter preset from tune"
+        )
+        settings.add_argument(
             "--detector", type=Path, help="JSON object overriding detection thresholds"
         )
     report = sub.add_parser("report", help="Recompute a stored run and export PDF, CSV and HTML")
@@ -275,15 +280,18 @@ def execute(args: argparse.Namespace) -> int:
                 zone=ZoneConfig(**_read(args.zone)) if args.zone else None,
             )
         elif args.task in ("demo", "analyze"):
-            detector = (
-                DetectionConfig(**_read(args.detector)) if args.detector else DetectionConfig()
+            profile = (
+                Preset.read(args.preset)
+                if args.preset
+                else Preset(commands.detector(args.detector))
             )
             if args.task == "demo":
                 spec = Sequence(args.scene, args.seed, args.frames, args.fps)
                 rid = synthetic_run(
                     store,
                     spec,
-                    detector=detector,
+                    detector=profile.detector,
+                    filters=profile.filters,
                     zone=ZoneConfig(**_read(args.zone)) if args.zone else None,
                 )
             else:
@@ -292,7 +300,8 @@ def execute(args: argparse.Namespace) -> int:
                     store,
                     args.video,
                     labels=args.labels,
-                    detector=detector,
+                    detector=profile.detector,
+                    filters=profile.filters,
                     calibration=mapping,
                     setup_id=args.setup_id,
                 )

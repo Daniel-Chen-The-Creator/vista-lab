@@ -89,3 +89,24 @@ python scripts/build_mode_reports.py --mode sync
 ```
 
 See the [synchronization study](../output/pdf/VISTA-Lab-Synchronized-Replay.pdf) and [example contact offsets](../examples/research/sync/contacts.csv). The bundled fixture is synthetic. Its source and cycle times are independent of the larger optional HandSim reference.
+
+## 4. Automatic parameter search
+
+1. Choose **Auto-tune**. The bundled benchmark uses five development clips and fifteen separate test clips. Each split includes a turn, brightness change, distractor, short occlusion and small stationary target. The bundled default starts at seed 4100. The grid is exhaustive and deterministic.
+2. For local data, prepare independently recorded clips. Use **Video labels** to export one UTF-8 CSV per clip. Keep the detector overlay off and mark at least five visible positions in each file. Add hidden labels to assess false detections. Select **Two local videos**, supply both video and CSV pairs, and record the chosen error cap and Kalman share before running. Use the CLI to give more than one pair per split.
+3. Press **Run parameter search**. The program rejects duplicate input digests and identical decoded streams. The development stage estimates a circular mean hue from small patches around visible labels. It tests two fixed profiles and, with reliable hue, four adaptive proposals. Each profile is crossed with three EMA time constants and nine combinations of Kalman measurement and acceleration noise. The original settings are candidate 1.
+4. Selection uses only development recordings. Define `E` as mean pixel distance capped at `C` pixels over all visible labels. Missing positions incur the cap. Each recording has loss `0.2 E_raw + 0.8 ((1 - w) E_EMA + w E_Kalman) + 0.25 C F`, where `F` is the fraction of hidden labels producing raw detections, or zero if there are no hidden labels. The defaults are `C = 25` and `w = 0.75`. Minimise the equal-weight average across recordings. The fixed grid order breaks ties.
+5. **Development ranking** is filterable by detector profile. **Held-out comparison** evaluates only the frozen winner and the original defaults. Negative relative gain means regression. Coverage counts available positions, including inaccurate positions. Inspect independent errors and coverage together. Reusing the same test recording to steer repeated searches weakens the evidence. Gather a fresh test set after changing the protocol.
+6. **Preset JSON** includes detector and filter parameters. Click **Apply to a new demo** or **Analyze another video** and open the new run. **Load preset JSON** selects an earlier configuration for a new run. The original runs and current comparison stay intact. The full ZIP adds detector-only and filter-only JSON, the ranked grid, profile definitions, paired frame errors and per-clip metrics. On the command line use `--preset` for complete settings or `--detector` for only the detector.
+
+```sh
+python -m vista_lab tune --example
+python -m vista_lab tune --development dev.mp4 dev.csv --held-out test.mp4 test.csv
+python -m vista_lab demo --headless --preset examples/research/tune/preset.json
+python -m vista_lab analyze --video clip.mp4 --preset examples/research/tune/preset.json
+python -m vista_lab review --video clip.mp4 --labels labels.csv --preset examples/research/tune/preset.json
+python scripts/build_mode_reports.py --mode tune
+python scripts/build_transfer_check.py
+```
+
+Read the [parameter study](../output/pdf/VISTA-Lab-Parameter-Search.pdf), [transfer check](../output/pdf/VISTA-Lab-Transfer-Check.pdf) and [full ranking](../examples/research/tune/ranking.csv). In the synthetic comparison, three small stationary targets account for 71.9% of the total reduction. The 74.7% relative reduction in clipped loss is specific to these conditions. In a separate exploratory VOT2016 analysis, the two configurations both reach the 25 px cap on ball2. After obtaining the archives as described in section 1, reproduce the transfer metrics with `python scripts/build_transfer_check.py --source /path/to/vot2016`. The colour profiles in that search were learned from ball1 and differ from the manually specified field-study profile.

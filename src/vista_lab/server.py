@@ -25,6 +25,7 @@ from .model import DetectionConfig
 from .replay import page, picture, view
 from .research import web as studio
 from .research.media import Memory
+from .research.preset import Preset
 from .run import synthetic_run, video_run
 from .synthetic import Sequence
 
@@ -194,7 +195,10 @@ class Handler(BaseHTTPRequestHandler):
 
     def video_route(self, store):
         length = int(self.headers.get("X-Video-Bytes", "0"))
-        detector = DetectionConfig(**json.loads(self.headers.get("X-Detector", "{}")))
+        if self.headers.get("X-Preset"):
+            preset = Preset.parse(json.loads(self.headers["X-Preset"]))
+        else:
+            preset = Preset(DetectionConfig(**json.loads(self.headers.get("X-Detector", "{}"))))
         raw = self.read_body(MAX_VIDEO + MAX_LABELS)
         if not 0 < length <= min(len(raw), MAX_VIDEO) or len(raw) - length > MAX_LABELS:
             raise ValueError("Invalid video size. Use the CLI for large recordings.")
@@ -215,7 +219,14 @@ class Handler(BaseHTTPRequestHandler):
             if len(raw) > length:
                 labels = Path(temp) / "labels.csv"
                 labels.write_bytes(raw[length:])
-            rid = video_run(store, video, detector=detector, labels=labels, preview=preview)
+            rid = video_run(
+                store,
+                video,
+                detector=preset.detector,
+                filters=preset.filters,
+                labels=labels,
+                preview=preview,
+            )
         with self.server.cache_lock:
             self.server.cache[rid] = previews
             while len(self.server.cache) > 2:

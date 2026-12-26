@@ -953,4 +953,7 @@ if (embedded) {
   $("runs").disabled = true;
   $("handTab").hidden = !embedded.hand;
   setRun(embedded, true);
-} else reload(undefined, true);
+} else {
+  const requestedRun = new URLSearchParams(location.search).get("run");
+  reload(/^[a-f0-9]{32}$/.test(requestedRun) ? requestedRun : undefined, true);
+}

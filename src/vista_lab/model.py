@@ -46,9 +46,9 @@ class DetectionConfig:
                 raise ValueError(f"Invalid OpenCV HSV component: {name}")
         for name in ("min_area_px2", "max_speed_px_s", "gate_margin_px", "coast_ms"):
             value = getattr(self, name)
-            if not math.isfinite(value) or value <= 0:
+            if type(value) not in (int, float) or not 0 < value < 1e12 or not math.isfinite(value):
                 raise ValueError(f"{name} must be positive and finite")
-        if not 0 < self.min_circularity <= 1:
+        if type(self.min_circularity) not in (int, float) or not 0 < self.min_circularity <= 1:
             raise ValueError("min_circularity must be in (0, 1]")
 
 
