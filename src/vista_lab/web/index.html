@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>VISTA Lab · Tracking workbench</title>
+<link rel="icon" href="data:,">
+<style>/*STYLE*/</style>
+</head>
+<body>
+<header><div class="bar">
+  <div class="brand"><!--MARK--><strong>VISTA Lab</strong></div>
+  <nav aria-label="Workspace">
+    <button data-view="track" aria-pressed="true" id="trackingTab">Live / Replay</button>
+    <button data-view="compare" aria-pressed="false" id="compareTab">Experiments</button>
+    <button data-view="hand" aria-pressed="false" id="handTab">Hand simulation</button>
+  </nav>
+  <div class="serverState"><i></i><span id="connection">Local session</span></div>
+</div></header>
+<main>
+  <div class="toolbar">
+    <div class="runChoice">
+      <label class="eyebrow" for="runs" id="runLabel">EXPERIMENT</label>
+      <select id="runs" aria-label="Select experiment"></select>
+    </div>
+    <div class="actions">
+      <button id="new" class="round local"><i data-i="add"></i>New run</button>
+      <button id="pdf" class="round local" title="Download the English PDF report"><i data-i="paper"></i>PDF</button>
+      <button id="export" class="round primary" title="Download CSV, PDF and offline replay"><i data-i="down"></i><span>Export</span></button>
+    </div>
+  </div>
+  <div id="notice" role="status" hidden></div>
+  <section id="track" aria-label="Tracking">
+    <div class="workspace">
+      <div class="camera" id="stage">
+        <canvas id="frame" width="640" height="480" aria-label="Target tracking overlay"></canvas>
+        <div class="overlay topLeft"><b class="led"></b><span id="source">SYNTHETIC</span></div>
+        <div class="overlay topRight" id="frameIndex">000 / 000</div>
+        <div class="overlay bottomLeft" id="sourceTime">0.000 s</div>
+        <button id="expand" class="overlay bottomRight" title="Full screen" aria-label="Full screen"><i data-i="expand"></i></button>
+      </div>
+      <aside class="panel">
+        <div class="headRow"><h2>Target 01</h2><span class="pill" id="status">Loading</span></div>
+        <div class="pair">
+          <div><span class="hint">X position</span><strong id="posX">–</strong></div>
+          <div><span class="hint">Y position</span><strong id="posY">–</strong></div>
+        </div>
+        <div class="stats">
+          <div><span>Speed</span><b id="speed">–</b></div>
+          <div><span>Position error</span><b id="err">–</b></div>
+          <div><span>Match quality</span><b id="quality">–</b></div>
+          <div><span>Source rate</span><b id="fps">–</b></div>
+          <div><span>Processing</span><b id="elapsed">–</b></div>
+          <div id="metricRow" hidden><span>Plane (mm)</span><b id="metric">–</b></div>
+        </div>
+        <div class="controls">
+          <label>Estimate<select id="algo"></select></label>
+          <label>Prediction<select id="horizon"><option value="100">100 ms</option><option value="250" selected>250 ms</option><option value="500">500 ms</option></select></label>
+        </div>
+        <div class="layers" role="group" aria-label="Overlay layers">
+          <label><input type="checkbox" checked id="rawLayer"><i class="symbol raw"></i>Raw</label>
+          <label><input type="checkbox" checked id="pathLayer"><i class="symbol path"></i>Estimate</label>
+          <label><input type="checkbox" checked id="forecastLayer"><i class="symbol future"></i>Forecast</label>
+          <label><input type="checkbox" checked id="zoneLayer"><i class="symbol zone"></i>Zone</label>
+        </div>
+      </aside>
+    </div>
+    <div class="transport">
+      <button id="restart" title="Restart replay" aria-label="Restart replay"><i data-i="replay"></i></button>
+      <button id="prev" aria-label="Previous frame" title="Previous frame (left arrow)"><i data-i="prev"></i></button>
+      <button id="play" class="play" aria-label="Play" title="Play or pause (space)"><i data-i="play"></i></button>
+      <button id="next" aria-label="Next frame" title="Next frame (right arrow)"><i data-i="next"></i></button>
+      <input id="seek" type="range" aria-label="Timeline" min="0" max="1" value="0" step="1">
+      <output id="duration">0.00 / 0.00 s</output>
+      <select id="rate" aria-label="Playback speed"><option value=".25">0.25×</option><option value=".5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option></select>
+    </div>
+    <div class="chart panel">
+      <div class="headRow">
+        <select id="traceType" aria-label="Curve">
+          <option value="error">Position error · px</option><option value="x">X position · px</option>
+          <option value="y">Y position · px</option><option value="ms">Processing · ms</option>
+        </select>
+        <div class="legend" id="legend"></div>
+      </div>
+      <canvas id="curve" aria-label="Synchronized time series"></canvas>
+    </div>
+    <div class="foot"><span id="metadata"></span><span id="timing"></span></div>
+  </section>
+  <section id="compare" hidden>
+    <div class="panel wide"><div class="headRow"><h1>Estimator comparison</h1><span class="pill" id="sampleCount"></span></div>
+      <p id="support"></p><div class="scroll"><table id="scores"></table></div>
+      <div class="headRow"><h2>Position error <small>px</small></h2><div class="legend" id="key"></div></div>
+      <canvas id="errors" aria-label="Position error by algorithm"></canvas>
+    </div>
+    <div class="panel wide" id="predictions"><h2>Forecast error <small>RMSE in pixels</small></h2>
+      <p>Each velocity forecast and its hold baseline use the same origin and target time.</p>
+      <div class="scroll"><table id="futureTable"></table></div>
+    </div>
+    <div class="panel wide"><h2>Failure review</h2><p id="failureIntro"></p><div id="failures"></div></div>
+    <details class="panel wide local"><summary>All complete runs · SQL summary</summary><p>Each run contributes one value per method. Repeats are included.</p><div class="scroll"><table id="groups"></table></div></details>
+  </section>
+  <section id="hand" hidden>
+    <div class="panel wide">
+      <div class="headRow"><h1>Hand simulation</h1><span class="pill">Offline only</span></div>
+      <p id="handSource"></p>
+      <div class="headRow controls handControls">
+        <label>Batch<select id="batch"></select></label>
+        <label>Cycle<select id="cycle"></select></label>
+        <label>Finger<select id="finger"></select></label>
+      </div>
+      <div class="headRow"><h2>Command <small>‰ of virtual span</small></h2><div class="legend" id="handKey"></div></div>
+      <canvas id="commands" aria-label="M0 and M1 command curves"></canvas>
+      <h2>Sensor signal <small>synthetic ADC counts</small></h2>
+      <canvas id="adc" aria-label="M0 and M1 ADC curves"></canvas>
+      <div class="transport"><button id="handPlay" class="play" aria-label="Play hand replay"><i data-i="play"></i></button><input type="range" id="handSeek" min="0" max="1" value="0" aria-label="Hand timeline"><output id="handTime"></output></div>
+      <div class="scroll"><table id="digits"></table></div>
+      <p>Fixed closure (M0) and per-finger contact stop (M1) use independent cycle clocks. ADC counts are synthetic. A HOLD state cannot establish physical retention.</p>
+    </div>
+    <div class="panel wide" id="cues" hidden><h2>Visual intents</h2><p id="cueText"></p><div id="cueList"></div></div>
+  </section>
+</main>
+<dialog id="setup">
+  <form id="form">
+    <div class="headRow"><h1>New run</h1><button type="button" id="close" aria-label="Close settings"><i data-i="close"></i></button></div>
+    <p>Choose an input. The detector tracks one distinctively coloured disc.</p>
+    <label>Source<select id="kind"><option value="synthetic">Synthetic sequence</option><option value="video">Local video</option><option value="camera">Camera · live only</option></select></label>
+    <div id="syntheticOptions" class="formRow">
+      <label>Scene<select id="scene"><option value="demo">Occlusion and turn</option><option value="constant">Constant velocity</option><option value="turn">Abrupt turn</option><option value="brightness">Changing light</option><option value="short_occlusion">Short occlusion</option><option value="long_occlusion">Long occlusion</option><option value="distractor">Similar distractor</option><option value="stationary">Stationary</option><option value="clean">Clean regression</option></select></label>
+      <label>Seed<input id="seed" type="number" min="0" max="4294967295" value="42" required></label>
+    </div>
+    <div id="videoOptions" hidden>
+      <label>Local video file<input type="file" id="file" accept="video/*,.avi,.mkv"></label>
+      <label>Reference CSV · optional<input type="file" id="labels" accept=".csv"></label>
+      <p>Decoded on this computer. The temporary copy is removed after import. Only numerical data are saved.</p>
+    </div>
+    <div id="cameraOptions" hidden><label>Camera index<input type="number" id="cameraIndex" min="0" max="20" value="0"></label><p>Local memory only. No recording. Selecting Start camera will request device access. Stop to release the camera.</p></div>
+    <details><summary>Colour and motion thresholds</summary>
+      <div class="formRow"><label>Hue low<input id="hue_low" type="number" min="0" max="179" value="4" required></label><label>Hue high<input id="hue_high" type="number" min="0" max="179" value="26" required></label></div>
+      <div class="formRow"><label>Minimum saturation<input id="saturation_min" type="number" min="0" max="255" value="125" required></label><label>Minimum value<input id="value_min" type="number" min="0" max="255" value="75" required></label></div>
+      <div class="formRow"><label>Area floor (px²)<input id="min_area_px2" type="number" min="1" value="165" required></label><label>Speed gate (px/s)<input id="max_speed_px_s" type="number" min="1" value="800" required></label></div>
+      <p>OpenCV hue spans 0 to 179. A lower bound above the upper bound wraps through red.</p>
+    </details>
+    <div id="formError" role="alert" hidden></div>
+    <div class="actions"><button id="defaults" type="button" class="round">Reset settings</button><button id="start" class="round primary" type="submit">Run experiment</button></div>
+  </form>
+</dialog>
+<div id="busy" hidden><span id="operation">Processing</span></div>
+<script>const embedded=/*EXPERIMENT*/null;
+/*SCRIPT*/</script>
+</body></html>

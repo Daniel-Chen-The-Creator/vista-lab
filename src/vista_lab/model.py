@@ -105,3 +105,20 @@ class Sample:
     estimates: dict[str, Estimate]
     reference: Reference | None = None
     events: list[dict] = field(default_factory=list)
+
+
+@dataclass(frozen=True)
+class Metric:
+    value: float | None
+    unit: str
+    n: int
+
+
+Scores = dict[str, dict[str, Metric]]
+
+
+@dataclass
+class Experiment:
+    meta: dict
+    samples: list[Sample]
+    metrics: Scores

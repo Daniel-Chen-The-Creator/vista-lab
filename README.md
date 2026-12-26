@@ -35,3 +35,16 @@ Open the printed replay path in a browser. The clean regression detected all 150
 | [tests](tests/) | Automated checks |
 
 To regenerate the plan, run `python scripts/build_plan.py`. The PDF embeds fonts for offline viewing. Bundled Liberation Sans is distributed under the [SIL Open Font License](src/vista_lab/fonts/OFL.txt).
+
+## V2 workbench
+
+Run `python -m vista_lab ui` for an English interface bound to the local computer. Open the printed 127.0.0.1 address if necessary. Use **New run** to select synthetic data, an explicitly chosen local video, or an in-memory camera view. Use **Experiments** to compare coverage and paired error, then inspect a failure by source frame. The hand view includes a small synthetic input. **PDF** saves an English academic report. **Export** saves a ZIP including tables, a chart, the PDF and a standalone HTML replay.
+
+```sh
+python -m vista_lab report --run-id latest
+python -m vista_lab audit --run-id latest
+python -m vista_lab summary
+python -m vista_lab analyze --video example.mov --labels examples/annotations.csv
+```
+
+Supply your own clip and matching labels for the final command, or omit `--labels` to work without reference positions. See the [data dictionary](docs/data-dictionary.md) for units and missing values.
