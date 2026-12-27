@@ -1,0 +1,10 @@
+{
+  "shape": "elongated",
+  "hue_low": 10,
+  "hue_high": 55,
+  "saturation_min": 40,
+  "value_min": 40,
+  "min_area_px2": 130,
+  "max_speed_px_s": 850,
+  "gate_margin_px": 12
+}

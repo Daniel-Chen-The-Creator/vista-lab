@@ -42,6 +42,16 @@ def candidates(image: Image, cfg: DetectionConfig) -> list[Detection]:
         area = cv2.contourArea(contour)
         if area < cfg.min_area_px2:
             continue
+        if cfg.shape == "elongated":
+            (x, y), sides, _ = cv2.minAreaRect(contour)
+            minor, major = sorted(sides)
+            if minor < 4 or not 1.35 <= major / minor <= 14:
+                continue
+            occupancy = area / (major * minor)
+            if occupancy < 0.35:
+                continue
+            found.append(Detection(x, y, math.sqrt(area / math.pi), min(1.0, occupancy)))
+            continue
         if cfg.shape == "blur":
             # Directional blur distorts circles. Use the filled area for radius and
             # require a compact, mostly convex component in its own orientation.

@@ -20,3 +20,15 @@ python scripts/validate_tracking.py --source ../field-data
 ```
 
 The single-target benchmark uses the centre of each published quadrilateral, treating every annotated frame as evaluable. The optional tracker receives only its first bounding rectangle. All other positions enter scoring after the trajectory is fixed. The [second readings](../examples/validation/second-readings.json) were made by an AI reviewer from unmarked source frames with a coordinate grid. All disagreements are retained, including the 35.2 px difference at ball3 frame 31. They describe the two centre definitions and reviewer uncertainty. The published quadrilaterals remain the scoring reference.
+## Occlusion study
+
+```sh
+python scripts/validate_occlusion.py --source ../field-data --development
+python scripts/validate_occlusion.py --source ../field-data
+```
+
+The benchmark uses the raw MP4 previews from [MOTChallenge 3D-ZeF20](https://motchallenge.net/data/3D-ZeF20/) and its separate training labels. The top camera is the right half of the preview. A fixed tank crop from (315, 28) to (1030, 700), end exclusive, removes reflected borders. Detections are restored to the 1352 x 760 top view. Each reference is the midpoint of an annotated top-view box, divided by two for the preview. Overlapping boxes remain in the detection denominator. The 30 px radius is in preview pixels. This is a 2D diagnostic. It does not reproduce the benchmark's 3D leaderboard.
+
+Development included a comparison of four saturation and area choices and two gap lifetimes on all of 02 and the first 1,600 frames of 01. A 1,350 ms lifetime improved some IDF1 values but increased identity switches. The fixed 400 ms lifetime, minimum saturation 40 and 130 square pixel area threshold were kept. Both trackers use identical observations. Test labels are read after tracking. In **Multi-target**, choose **Elongated object** for this shape and add the optional `occluded` flag to a label CSV. Mark a partial overlap as `visible=1,occluded=1` when its centre is known. Hidden rows also count as interruptions.
+
+Each consecutive run of occlusion flags for a target is one episode. The measured matches on the two adjacent clear frames determine identity retention. The tool separates changed IDs, unavailable measurements and unlabelled boundaries. No predicted-only position earns retention. See `interruptions.csv` in each applicable study ZIP.

@@ -16,10 +16,9 @@ def read_targets(text: str, w: int, h: int, n: int) -> Rows:
     if not isinstance(text, str) or len(text) > 4_000_000:
         raise ValueError("Select a multi-target CSV under 4 MB.")
     stream = csv.DictReader(io.StringIO(text.lstrip("\ufeff")))
-    if not stream.fieldnames or sorted(stream.fieldnames) != sorted(
-        ["frame_index", "target_id", "x_px", "y_px", "visible"]
-    ):
-        raise ValueError("Use frame_index,target_id,x_px,y_px,visible.")
+    fields = ["frame_index", "target_id", "x_px", "y_px", "visible"]
+    if sorted(stream.fieldnames or []) not in (sorted(fields), sorted([*fields, "occluded"])):
+        raise ValueError("Use frame_index,target_id,x_px,y_px,visible and optional occluded.")
     seen = set()
     counts = Counter()
     rows = []
@@ -41,7 +40,10 @@ def read_targets(text: str, w: int, h: int, n: int) -> Rows:
                 or (x is not None and not (0 <= x < w and 0 <= y < h))
             ):
                 raise ValueError("Check the coordinates.")
-            rows.append(dict(frame_index=i, target_id=target, x_px=x, y_px=y, visible=visible))
+            row = dict(frame_index=i, target_id=target, x_px=x, y_px=y, visible=visible)
+            if "occluded" in r:
+                row["occluded"] = number(int(r["occluded"]), 0, 1, "Occlusion flag", integer=True)
+            rows.append(row)
     except (csv.Error, TypeError, ValueError, KeyError) as e:
         raise ValueError(f"Invalid multi-target label at line {stream.line_num}. {e}") from e
     if not rows:
@@ -136,3 +138,54 @@ def evaluate_tracks(tracks: Rows, labels: Rows, radius: float):
         idf1=2 * idtp / (gt + found) if gt + found and idtp is not None else None,
         rmse_px=math.sqrt(sum(d * d for d in distances) / tp) if tp else None,
     ), events
+
+
+def interruptions(labels: Rows, events: Rows):
+    """Count one event per target and contiguous gap, never bridging unlabelled frames.
+
+    Interrupted targets may be partially visible. Both adjacent clear frames must
+    exist and have measured matches before retention can be credited.
+    """
+    by_id = defaultdict(dict)
+    for r in labels:
+        by_id[r["target_id"]][r["frame_index"]] = bool(r.get("occluded") or not r["visible"])
+    observed = {
+        (e["target_id"], e["frame_index"]): e["track_id"]
+        for e in events
+        if e["target_id"] is not None
+    }
+    out = []
+    for target, frames in sorted(by_id.items()):
+        for start, blocked in sorted(frames.items()):
+            if not blocked or frames.get(start - 1):
+                continue
+            end = start
+            while frames.get(end + 1):
+                end += 1
+            before = observed.get((target, start - 1))
+            after = observed.get((target, end + 1))
+            if start - 1 not in frames or end + 1 not in frames:
+                status = "unlabelled_boundary"
+            elif before is None or after is None:
+                status = "missed_boundary"
+            else:
+                status = "retained" if before == after else "changed"
+            out.append(
+                dict(
+                    target_id=target,
+                    first_frame=start,
+                    last_frame=end,
+                    duration_frames=end - start + 1,
+                    prior_id=before,
+                    next_id=after,
+                    outcome=status,
+                )
+            )
+    counts = Counter(row["outcome"] for row in out)
+    return dict(
+        episodes=len(out),
+        **{
+            key: counts[key]
+            for key in ("retained", "changed", "unlabelled_boundary", "missed_boundary")
+        },
+    ), out

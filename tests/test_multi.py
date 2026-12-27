@@ -111,3 +111,62 @@ def test_video_labels_cannot_influence_tracking(tmp_path):
     assert labelled.tables["tracks"] == plain.tables["tracks"]
     with pytest.raises(ValueError, match="No targets"):
         run_multi(source, detector=DetectionConfig(min_area_px2=600000))
+
+
+def test_occlusions_with_partial_visibility_missing_boundaries_and_sparse_labels():
+    from vista_lab.research.mot_scores import interruptions
+
+    header = "frame_index,target_id,x_px,y_px,visible,occluded\n"
+    labels = read_targets(
+        header + "0,1,10,10,1,0\n1,1,11,10,1,1\n2,1,,,0,1\n3,1,13,10,1,0\n"
+        "4,1,14,10,1,1\n5,1,15,10,1,0\n6,1,,,0,0\n7,1,17,10,1,0\n9,1,18,10,1,1\n",
+        50,
+        50,
+        10,
+    )
+    events = [
+        dict(frame_index=i, target_id=1, track_id=j) for i, j in [(0, 4), (3, 4), (5, 7), (7, None)]
+    ]
+    stats, gaps = interruptions(labels, events)
+    assert stats == dict(
+        episodes=4, retained=1, changed=1, missed_boundary=1, unlabelled_boundary=1
+    )
+    assert [r["duration_frames"] for r in gaps] == [2, 1, 1, 1]
+    with pytest.raises(ValueError, match="Occlusion"):
+        read_targets(header + "1,1,10,10,1,2\n", 50, 50, 10)
+
+
+def test_elongated_profile_and_real_gap_export(tmp_path):
+    import cv2
+    import numpy as np
+
+    from vista_lab.detect import candidates
+
+    a = np.zeros((140, 220, 3), np.uint8)
+    cv2.ellipse(a, (100, 80), (42, 7), 25, 0, 360, (12, 122, 245), -1)
+    assert candidates(a, DetectionConfig()) == []
+    (d,) = candidates(a, DetectionConfig(shape="elongated"))
+    assert (d.x, d.y) == pytest.approx((100, 80), abs=1.0)
+    path = tmp_path / "session.avi"
+    demo_clip(path)
+    labels = "frame_index,target_id,x_px,y_px,visible,occluded\n0,1,60,180,1,0\n1,1,64,185,1,1\n2,1,68,190,1,0\n"
+    result = run_multi(path, labels=labels)
+    assert all(r["retained"] == 1 for r in result.summary["scores"])
+    assert (result.save(tmp_path) / "interruptions.csv").is_file()
+
+
+def test_real_occlusion_denominators():
+    held = Path(__file__).parents[1] / "examples/validation/occlusion.json"
+    clips = json.loads(held.read_text())["clips"]
+    assert [r["sequence"] for r in clips] == [3, 4]
+    assert sum(r["motion"]["visible"] for r in clips) == 8150
+    for r in clips:
+        for method in ("motion", "last"):
+            m = r[method]
+            assert m["matches"] + m["misses"] == m["visible"]
+            assert m["matches"] + m["false_positives"] == m["observations"]
+            assert m["episodes"] == sum(
+                m[k] for k in ("retained", "changed", "unlabelled_boundary", "missed_boundary")
+            )
+            assert m["retained"] == sum(v["retained"] for v in m["by_duration"].values())
+            assert m["idf1"] == pytest.approx(2 * m["idtp"] / (m["visible"] + m["observations"]))

@@ -78,7 +78,7 @@ const Studio = (() => {
       '<details><summary>Colour and shape</summary><div class="two">' +
       '<label>Profile<select id="' +
       p +
-      'Shape"><option value="disc">Round disc</option><option value="blur">Motion blur</option></select></label>' +
+      'Shape"><option value="disc">Round disc</option><option value="blur">Motion blur</option><option value="elongated">Elongated object</option></select></label>' +
       [
         ["Area floor (px²)", "Area", 165, 1, 10000000],
         ["Hue low", "Low", 4, 0, 179],

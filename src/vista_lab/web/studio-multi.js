@@ -62,7 +62,7 @@
      <div class="stack"><label>Match radius (px)<input type="number" id="multiRadius" min=".1" max="10000" step="any" value="10"></label>
      <label>Complete target CSV for local video<input id="multiCSV" type="file" accept=".csv"></label>
      <button id="multiClear" class="link">Clear CSV</button>
-     <div class="muted">Use frame_index, target_id, x_px, y_px, visible. Label every target in each reviewed frame. Use positive integer IDs.</div></div>
+     <div class="muted">Use frame_index, target_id, x_px, y_px, visible. Label every target in each reviewed frame. Use positive integer IDs. Add occluded (0 or 1) for partial overlaps.</div></div>
     </details>
     <button class="round primary" id="multiRerun">Run again</button>
    </div>
@@ -314,7 +314,21 @@
           m.scores.length === 3
             ? "At frame 64 two markers coincide. Reversal changes only their reference identities after that frame. The images are identical, yet the correct answer changes."
             : "Predicted positions are excluded from measured counts and evaluation.";
+        if (s?.episodes)
+          $("multiNote").textContent =
+            "Motion retained " +
+            s.retained +
+            " identities over " +
+            s.episodes +
+            " annotated interruptions. " +
+            s.changed +
+            " changed identity, " +
+            s.missed_boundary +
+            " lacked a measured boundary and " +
+            s.unlabelled_boundary +
+            " lacked an adjacent reference frame.";
         links($("multiLinks"), data.study_id, [
+          ...(s?.episodes ? [["interruptions.csv", "Interruptions CSV"]] : []),
           ["tracks.csv", "Tracks CSV"],
           ...(s ? [["labels.csv", "Labels CSV"]] : []),
         ]);

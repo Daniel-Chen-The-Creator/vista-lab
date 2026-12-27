@@ -17,7 +17,7 @@ from ..sources import capture, file_id
 from .assignment import match
 from .core import Rows, Study, number
 from .media import Preview
-from .mot_scores import evaluate_tracks, read_targets
+from .mot_scores import evaluate_tracks, interruptions, read_targets
 from .paper import ResearchPaper, fmt, percent
 
 
@@ -271,6 +271,13 @@ def run_multi(
         tables["labels"] = truth
         for method, rows in (("Motion", tracks), ("Last centre", previous)):
             summary, events = evaluate_tracks(rows, truth, options.score_radius_px)
+            if labels is not None:
+                gap_summary, gaps = interruptions(truth, events)
+                summary.update(gap_summary)
+                if gaps:
+                    tables.setdefault("interruptions", []).extend(
+                        dict(method=method, **row) for row in gaps
+                    )
             scores.append({"method": method, **summary})
             if method == "Motion" and events:
                 tables["matches"] = events
@@ -398,6 +405,12 @@ def multi_pdf(study, path):
             [63, 88, 88, 85, 94, 102],
         )
         note = "No independent reference labels were supplied. The table describes the longest observed tracks. Recovery counts measure continuity of the assigned IDs. True identity accuracy is unknown."
+    if "interruptions" in study.tables:
+        counts = m["scores"][0]
+        note = (
+            f"Across {counts['episodes']} annotated interruptions, motion retained {counts['retained']} identities and changed {counts['changed']}. "
+            f"At the boundaries {counts['missed_boundary']} lacked a measured match and {counts['unlabelled_boundary']} lacked labels. Only adjacent measured matches can establish retention."
+        )
     p.paragraph(46, 671, note, size=11.4, leading=16, bottom=727)
     p.page(
         "02   Method and interpretation",

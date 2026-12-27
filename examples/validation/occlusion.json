@@ -1,0 +1,164 @@
+{
+  "clips": [
+    {
+      "frames": 1800,
+      "last": {
+        "by_duration": {
+          "long": {
+            "retained": 1,
+            "total": 2
+          },
+          "short": {
+            "retained": 13,
+            "total": 26
+          }
+        },
+        "changed": 0,
+        "episodes": 28,
+        "false_positives": 6,
+        "idf1": 0.4660887302396736,
+        "idtp": 1371,
+        "labelled_frames": 1800,
+        "matches": 2277,
+        "missed_boundary": 14,
+        "misses": 1323,
+        "mota": 0.6252777777777778,
+        "observations": 2283,
+        "precision": 0.9973718791064389,
+        "recall": 0.6325,
+        "retained": 14,
+        "rmse_px": 14.654196343033268,
+        "switches": 20,
+        "tracks": 15,
+        "unlabelled_boundary": 0,
+        "visible": 3600
+      },
+      "motion": {
+        "by_duration": {
+          "long": {
+            "retained": 1,
+            "total": 2
+          },
+          "short": {
+            "retained": 14,
+            "total": 26
+          }
+        },
+        "changed": 0,
+        "episodes": 28,
+        "false_positives": 6,
+        "idf1": 0.4735054347826087,
+        "idtp": 1394,
+        "labelled_frames": 1800,
+        "matches": 2282,
+        "missed_boundary": 13,
+        "misses": 1318,
+        "mota": 0.6272222222222222,
+        "observations": 2288,
+        "precision": 0.9973776223776224,
+        "recall": 0.6338888888888888,
+        "retained": 15,
+        "rmse_px": 14.650114833260243,
+        "switches": 18,
+        "tracks": 14,
+        "unlabelled_boundary": 0,
+        "visible": 3600
+      },
+      "occluded_boxes": 372,
+      "sequence": 3
+    },
+    {
+      "frames": 910,
+      "last": {
+        "by_duration": {
+          "long": {
+            "retained": 4,
+            "total": 7
+          },
+          "short": {
+            "retained": 28,
+            "total": 33
+          }
+        },
+        "changed": 2,
+        "episodes": 40,
+        "false_positives": 2,
+        "idf1": 0.8299565846599132,
+        "idtp": 3441,
+        "labelled_frames": 910,
+        "matches": 3740,
+        "missed_boundary": 6,
+        "misses": 810,
+        "mota": 0.819120879120879,
+        "observations": 3742,
+        "precision": 0.9994655264564404,
+        "recall": 0.8219780219780219,
+        "retained": 32,
+        "rmse_px": 12.909707169415736,
+        "switches": 11,
+        "tracks": 12,
+        "unlabelled_boundary": 0,
+        "visible": 4550
+      },
+      "motion": {
+        "by_duration": {
+          "long": {
+            "retained": 3,
+            "total": 7
+          },
+          "short": {
+            "retained": 28,
+            "total": 33
+          }
+        },
+        "changed": 3,
+        "episodes": 40,
+        "false_positives": 3,
+        "idf1": 0.7308481119556038,
+        "idtp": 3029,
+        "labelled_frames": 910,
+        "matches": 3736,
+        "missed_boundary": 6,
+        "misses": 814,
+        "mota": 0.8175824175824176,
+        "observations": 3739,
+        "precision": 0.9991976464295266,
+        "recall": 0.821098901098901,
+        "retained": 31,
+        "rmse_px": 12.928976298996885,
+        "switches": 13,
+        "tracks": 11,
+        "unlabelled_boundary": 0,
+        "visible": 4550
+      },
+      "occluded_boxes": 598,
+      "sequence": 4
+    }
+  ],
+  "detector": {
+    "association": "trend",
+    "coast_ms": 350.0,
+    "gate_margin_px": 12,
+    "hue_high": 55,
+    "hue_low": 10,
+    "max_speed_px_s": 850,
+    "min_area_px2": 130,
+    "min_circularity": 0.7,
+    "saturation_min": 40,
+    "shape": "elongated",
+    "value_min": 40
+  },
+  "fps": 60,
+  "roi": [
+    315,
+    28,
+    1030,
+    700
+  ],
+  "tracking": {
+    "coast_ms": 400.0,
+    "max_tracks": 12,
+    "score_radius_px": 30
+  },
+  "view": "top"
+}
