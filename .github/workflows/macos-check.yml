@@ -5,8 +5,8 @@ on:
       runner:
         type: choice
         description: Hosted Mac architecture
-        options: [macos-15-intel, macos-15, macos-latest]
-        default: macos-15-intel
+        options: [macos-latest, macos-15, macos-15-intel]
+        default: macos-latest
   push:
     branches: [main]
     paths: ['.github/workflows/macos-check.yml']
@@ -14,7 +14,7 @@ permissions:
   contents: read
 jobs:
   macos:
-    runs-on: ${{ inputs.runner || 'macos-15-intel' }}
+    runs-on: ${{ inputs.runner || 'macos-latest' }}
     timeout-minutes: 18
     steps:
       - uses: actions/checkout@v4
@@ -23,12 +23,29 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
-      - name: Install the workbench
+      - name: Fetch and verify the distribution for this Mac
         run: |
-          python -m pip install -r requirements.txt
-          python -m pip install .
+          arch="$(python -c 'import platform; print(platform.machine())')"
+          python -m pip download --only-binary=:all: --platform "macosx_13_0_${arch}" \
+            --implementation cp --python-version 3.11 --abi cp311 \
+            -d ../vista-wheels -r requirements.txt setuptools==84.2.1 wheel==0.48.0
+          python scripts/verify_mac_cache.py
+      - name: Install from local wheels and check the application
+        env:
+          PIP_NO_INDEX: "1"
+          PIP_DISABLE_PIP_VERSION_CHECK: "1"
+        run: |
+          python -m pip install -f ../vista-wheels -r requirements.txt
+          python -m pip install -f ../vista-wheels -e .
           python -m pip check
-      - name: Exercise the installed package without opening a camera
-        run: |
           python scripts/check_platform.py
           python -m pytest -q -m 'not browser and not reference'
+      - name: Exercise the browser without opening a camera
+        run: |
+          python -m pip install playwright==1.57.0
+          if [[ -x "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" ]]; then
+            export VISTA_CHROMIUM="/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
+          else
+            python -m playwright install chromium
+          fi
+          python -m pytest -q -m browser -rs
