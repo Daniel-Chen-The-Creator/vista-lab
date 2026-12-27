@@ -27,7 +27,7 @@
       '<div class="stageVideo"><canvas id="markCanvas" class="scene" width="640" height="360" aria-label="Click target centre to annotate"></canvas><div class="darkMark" id="markStamp"></div></div>' +
       range("mark") +
       '<canvas class="timeline" id="markMap" width="1400" height="30" aria-label="Labelled frame coverage"></canvas><div class="caption"><span>Blue · centre &nbsp; Black · hidden &nbsp; Pale · unlabelled</span><span id="markCoord"></span></div></div>' +
-      '<div class="panel"><div class="headRow"><h2>Reference frames</h2><span class="readout" id="draftInfo">No edits</span></div><div class="tools" style="margin:12px 0 0"><label class="round">Import CSV<input id="labelsIn" type="file" accept=".csv" hidden></label><button id="labelsOut" class="round">Save CSV</button><button class="round" id="useTruth">Use practice labels</button><button class="round" id="saveDraft">Save draft</button></div></div></div>' +
+      '<div class="panel"><div class="headRow"><h2>Reference frames</h2><span class="readout" id="draftInfo">No edits</span></div><div class="tools" style="margin:12px 0 0"><label class="round">Import CSV<input id="labelsIn" type="file" accept=".csv" hidden></label><button id="labelsOut" class="round">Save CSV</button><button class="round" id="useTruth">Use practice labels</button><button class="round" id="saveDraft">Save draft</button><label class="round">Compare second CSV<input type="file" accept=".csv" id="secondLabels" hidden></label></div></div></div>' +
       '<aside class="stack side"><div class="panel stack"><div class="headRow"><h2>Reference point</h2><span class="tag" id="markStatus">Unlabelled</span></div>' +
       '<div class="two"><label>X position (px)<input id="markX" type="number" step="any" min="0"></label><label>Y position (px)<input id="markY" type="number" step="any" min="0"></label></div>' +
       '<div class="two"><button id="markSet" class="round">Set centre</button><button id="markHide" class="round">Hidden · H</button><button id="markClear" class="round">Remove</button><button id="markUndo" class="round">Undo</button></div>' +
@@ -37,7 +37,7 @@
       '<label>Acceptance radius (px)<input id="targetLimit" type="number" min="0.01" max="100000" step="any" value="5"></label><button class="round primary" id="reviewScore">Score labels</button>' +
       Studio.detectorUI("r") +
       '<div class="muted">Use arrow keys to step. Frames remain in memory. Saved drafts reopen with the same video.</div></div></aside></div>' +
-      '<div id="reviewResults" class="panel result" hidden><div class="headRow"><h2>Label evaluation</h2><div id="reviewLinks"></div></div><p id="reviewSummary"></p><div class="scroll"><table id="reviewTable"></table></div><p>Inspect the largest raw errors</p><div class="tools" id="reviewWorst"></div></div>',
+      '<div id="agreementResults" class="panel result" hidden><div class="headRow"><h2>Independent label review</h2><div id="agreementLinks"></div></div><p id="agreementSummary"></p><div class="tools" id="disputedFrames"></div></div><div id="reviewResults" class="panel result" hidden><div class="headRow"><h2>Label evaluation</h2><div id="reviewLinks"></div></div><p id="reviewSummary"></p><div class="scroll"><table id="reviewTable"></table></div><p>Inspect the largest raw errors</p><div class="tools" id="reviewWorst"></div></div>',
     init,
   );
   function init() {
@@ -166,7 +166,7 @@
             " × " +
             next.height;
           $("useTruth").hidden = !!file;
-          $("reviewResults").hidden = true;
+          $("agreementResults").hidden = $("reviewResults").hidden = true;
           Studio.resizeCanvas(canvas, clip.width, clip.height);
           $("markCoord").textContent = "";
           track.set(clip.frames.map((f) => f.t));
@@ -179,7 +179,7 @@
       if (undo.length > 100) undo.shift();
       fn();
       dirty = true;
-      $("reviewResults").hidden = true;
+      $("agreementResults").hidden = $("reviewResults").hidden = true;
       paint();
       if (step && $("autoStep").checked) track.move(track.i + 1);
     }
@@ -259,7 +259,7 @@
       if (last) {
         rows = last.rows;
         dirty = true;
-        $("reviewResults").hidden = true;
+        $("agreementResults").hidden = $("reviewResults").hidden = true;
         track.move(last.i);
       }
     };
@@ -300,7 +300,68 @@
         edit(() => replace(parsed));
       });
     $("targetLimit").onchange = () => {
-      $("reviewResults").hidden = true;
+      $("agreementResults").hidden = $("reviewResults").hidden = true;
+    };
+    $("secondLabels").onchange = (event) =>
+      task("Comparing independent labels", async () => {
+        const file = event.target.files[0];
+        event.target.value = "";
+        if (!file) return;
+        track.stop();
+        if (!rows.size) throw Error("Mark or import the first set of labels.");
+        if (file.size > 2000000) throw Error("Use a label file below 2 MB.");
+        const threshold = number("targetLimit");
+        const data = await request("review/compare", {
+          run_id: clip.run_id,
+          rows: sorted(),
+          csv: await file.text(),
+          threshold,
+        });
+        const m = data.summary;
+        $("agreementResults").hidden = false;
+        $("agreementSummary").textContent =
+          m.common +
+          " shared frames · " +
+          m.mismatches +
+          " visibility disagreements · " +
+          m.within +
+          " of " +
+          m.paired_visible +
+          " visible pairs within " +
+          threshold +
+          " px · Median distance " +
+          fmt(m.median_px, 2, " px") +
+          ". Your labels are unchanged.";
+        links($("agreementLinks"), data.study_id, [
+          ["agreement.csv", "Agreement CSV"],
+        ]);
+        const queue = $("disputedFrames");
+        queue.replaceChildren();
+        for (const row of data.detail.disputes.slice(0, 12)) {
+          const b = el(
+            "button",
+            "Frame " +
+              row.frame_index +
+              " · " +
+              (row.reason === "visibility"
+                ? "Visibility"
+                : fmt(row.distance_px, 1, " px")),
+            "round",
+          );
+          b.onclick = () => {
+            track.move(row.frame_index);
+            $("revealRaw").checked = false;
+            paint();
+            canvas.scrollIntoView({ block: "center" });
+          };
+          queue.append(b);
+        }
+        if (data.detail.disputes.length > 12)
+          queue.append(el("span", "See the CSV for all differences.", "muted"));
+        $("agreementResults").scrollIntoView({ block: "nearest" });
+      });
+    $("targetLimit").oninput = () => {
+      $("agreementResults").hidden = $("reviewResults").hidden = true;
     };
     $("reviewScore").onclick = () =>
       task("Evaluating visible labels", async () => {

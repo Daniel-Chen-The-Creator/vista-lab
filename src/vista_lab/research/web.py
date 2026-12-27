@@ -16,6 +16,7 @@ from ..model import DetectionConfig
 from ..replay import WEB
 from ..run import synthetic_run, video_run
 from ..synthetic import RENDERER, Sequence, Synthetic
+from .agreement import paired_review
 from .core import history, manifest
 from .media import MAX_BYTES, Preview
 from .multi import TrackConfig, run_multi
@@ -198,6 +199,11 @@ def review_route(api, store, action):
         return draft(store, info, obj)
     if action == "parse":
         return as_rows(csv_labels(obj["csv"], info["width"], info["height"], info["frame_count"]))
+    if action == "compare":
+        other = csv_labels(obj["csv"], info["width"], info["height"], info["frame_count"])
+        return saved(
+            api, paired_review(info, read_rows(obj["rows"], info), other, obj.get("threshold", 5.0))
+        )
     if action == "score":
         exp = store.load(info["run_id"])
         study = evaluate(

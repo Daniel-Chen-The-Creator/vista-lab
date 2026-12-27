@@ -1,0 +1,212 @@
+{
+  "2011_09_26_calib.zip": {
+    "bytes": 4068,
+    "sha256": "e0108cfd000cf802c14ed94fba38601185c792e5640abba015a34b7a85b812e0",
+    "url": "https://s3.eu-central-1.amazonaws.com/avg-kitti/raw_data/2011_09_26_calib.zip"
+  },
+  "2011_09_26_drive_0001_sync.zip": {
+    "bytes": 458643963,
+    "sha256": "7827a821ddc0a973bdf66de3a005a8825bd37c304aa9750f3c018f80d5b18458",
+    "url": "https://s3.eu-central-1.amazonaws.com/avg-kitti/raw_data/2011_09_26_drive_0001/2011_09_26_drive_0001_sync.zip"
+  },
+  "2011_09_26_drive_0001_tracklets.zip": {
+    "bytes": 280497,
+    "sha256": "fe1a9a054f0cf24459d6637b54800b6d0c1d632fa0c6a42a1b1ae81efe4168f7",
+    "url": "https://s3.eu-central-1.amazonaws.com/avg-kitti/raw_data/2011_09_26_drive_0001/2011_09_26_drive_0001_tracklets.zip"
+  },
+  "ball3-frames.zip": {
+    "bytes": 15815991,
+    "sha256": "cd46f99825b4e66ebe8cde4049ad2ac00507b71d03e599e9bc9810bc5ab0ff4d",
+    "url": "https://data.votchallenge.net/sequences/fd0ab760440f54c58758b1119e6aedbd93429ddc6898eb80958103f81086a7d63870e3ce66f78b2b10803d84037a73aad8850e11f1de2da2314956d49ccb64ad.zip"
+  },
+  "ball3-labels.zip": {
+    "bytes": 11783,
+    "sha256": "e452b56d32ac226c9fd6296e19dd005c1a5d7271eae833e37360d65c9d571b5f",
+    "url": "https://data.votchallenge.net/vot2019/main/ball3.zip"
+  },
+  "board/left01.jpg": {
+    "bytes": 27908,
+    "sha256": "9621899098adffa1440c8264606bb7be535ccfd9ad126ae8e0bd9b0c5a5b8676",
+    "url": "https://raw.githubusercontent.com/opencv/opencv/4.12.0/samples/data/left01.jpg"
+  },
+  "board/left02.jpg": {
+    "bytes": 28611,
+    "sha256": "052e700bbcc865c112958ec2ea105cb1bce4deca50ac8d6efae13adca9df7a2c",
+    "url": "https://raw.githubusercontent.com/opencv/opencv/4.12.0/samples/data/left02.jpg"
+  },
+  "board/left03.jpg": {
+    "bytes": 29553,
+    "sha256": "c85b9426c3d8fcf161e1e727356105091009c3fd0b1b1a65bc2da91fea2724d2",
+    "url": "https://raw.githubusercontent.com/opencv/opencv/4.12.0/samples/data/left03.jpg"
+  },
+  "board/left04.jpg": {
+    "bytes": 25150,
+    "sha256": "b490599dccfbfe5eb56d33363415b02227a9548ab8c9b8e7b05d3580e97266d9",
+    "url": "https://raw.githubusercontent.com/opencv/opencv/4.12.0/samples/data/left04.jpg"
+  },
+  "board/left05.jpg": {
+    "bytes": 28743,
+    "sha256": "40bab8934fa76f82ec614a7fd0e6ebb4d9f74391d5e8b0c6f2f0ed6080c6c4de",
+    "url": "https://raw.githubusercontent.com/opencv/opencv/4.12.0/samples/data/left05.jpg"
+  },
+  "board/left06.jpg": {
+    "bytes": 28530,
+    "sha256": "1cb164db61b3bd52f58a7e9340bb27c5e0278895bc80b6f292fba5cf9bccc4a1",
+    "url": "https://raw.githubusercontent.com/opencv/opencv/4.12.0/samples/data/left06.jpg"
+  },
+  "board/left07.jpg": {
+    "bytes": 29864,
+    "sha256": "d2211fe9f971646b6ff88ed93a4f0d3f443741eb2894095cba15caade7c8c6e4",
+    "url": "https://raw.githubusercontent.com/opencv/opencv/4.12.0/samples/data/left07.jpg"
+  },
+  "board/left08.jpg": {
+    "bytes": 28689,
+    "sha256": "f7a0737894812a28243af5b409c5689f4fadfe7610958b8ca5fc79aec2f2cd1b",
+    "url": "https://raw.githubusercontent.com/opencv/opencv/4.12.0/samples/data/left08.jpg"
+  },
+  "board/left09.jpg": {
+    "bytes": 27244,
+    "sha256": "753939bc62d093c001d9118e989bef2b887f1b2f9ac03603df915a8b85aa81d3",
+    "url": "https://raw.githubusercontent.com/opencv/opencv/4.12.0/samples/data/left09.jpg"
+  },
+  "board/left11.jpg": {
+    "bytes": 27749,
+    "sha256": "e736ace3d515c94c547009c3c10d818c81506ed7059cb31123749b9cc3f94ee8",
+    "url": "https://raw.githubusercontent.com/opencv/opencv/4.12.0/samples/data/left11.jpg"
+  },
+  "board/left12.jpg": {
+    "bytes": 25603,
+    "sha256": "04bdd78b3b507fe0551aa7062a3ffd94846a147ee2bea7fb38082c720bdbe231",
+    "url": "https://raw.githubusercontent.com/opencv/opencv/4.12.0/samples/data/left12.jpg"
+  },
+  "board/left13.jpg": {
+    "bytes": 28129,
+    "sha256": "2637fb6dd5e557f4fadb06b353a453eb0b9223f4671f6f572f815302bc4a70b3",
+    "url": "https://raw.githubusercontent.com/opencv/opencv/4.12.0/samples/data/left13.jpg"
+  },
+  "board/left14.jpg": {
+    "bytes": 27875,
+    "sha256": "d4c032971dd7b859f9d6aed5090c9888bd8039b82e0604bee5bfe05444fce834",
+    "url": "https://raw.githubusercontent.com/opencv/opencv/4.12.0/samples/data/left14.jpg"
+  },
+  "board/right01.jpg": {
+    "bytes": 27072,
+    "sha256": "94a160342fade4d0c4d2e94b8cb6c1e144a6e7682389d2991257e3a28625cb2d",
+    "url": "https://raw.githubusercontent.com/opencv/opencv/4.12.0/samples/data/right01.jpg"
+  },
+  "board/right02.jpg": {
+    "bytes": 27263,
+    "sha256": "f7819b2fcc45fdeff0cefd666a1f8bd2a5828c4d34367d7b6b6691f442bf1c42",
+    "url": "https://raw.githubusercontent.com/opencv/opencv/4.12.0/samples/data/right02.jpg"
+  },
+  "board/right03.jpg": {
+    "bytes": 28652,
+    "sha256": "43a3cea1907be641268ea18478362ab6c459424a9d8b7265eb5fb2264fcfb894",
+    "url": "https://raw.githubusercontent.com/opencv/opencv/4.12.0/samples/data/right03.jpg"
+  },
+  "board/right04.jpg": {
+    "bytes": 24314,
+    "sha256": "d5874ff3d948dbb673beb035dd70aef5e517119ff626ecdfd612fdd6a1eec32e",
+    "url": "https://raw.githubusercontent.com/opencv/opencv/4.12.0/samples/data/right04.jpg"
+  },
+  "board/right05.jpg": {
+    "bytes": 26307,
+    "sha256": "9382a24af5a21a9e3ec477bd4f74011e4bb10b0cdbc7e0de3ae60b75e95d650b",
+    "url": "https://raw.githubusercontent.com/opencv/opencv/4.12.0/samples/data/right05.jpg"
+  },
+  "board/right06.jpg": {
+    "bytes": 27849,
+    "sha256": "874b60edc8a53da477c6ee393184a1aafdc83ceaedcb4d0535f7c482d1c80e76",
+    "url": "https://raw.githubusercontent.com/opencv/opencv/4.12.0/samples/data/right06.jpg"
+  },
+  "board/right07.jpg": {
+    "bytes": 28426,
+    "sha256": "446093eead30c8cb1e51c8d01d322907760a3a57876596a81af6bf0795e9be67",
+    "url": "https://raw.githubusercontent.com/opencv/opencv/4.12.0/samples/data/right07.jpg"
+  },
+  "board/right08.jpg": {
+    "bytes": 28292,
+    "sha256": "5f1be870c8709fd5fc4dd578103b320018aabb4e18b8e8edaba9afbdd4d0b8f4",
+    "url": "https://raw.githubusercontent.com/opencv/opencv/4.12.0/samples/data/right08.jpg"
+  },
+  "board/right09.jpg": {
+    "bytes": 25915,
+    "sha256": "de28e9f146f4b7de78b0e39be6682997a7428f8ec5ef4efc753415d4ff8d9d76",
+    "url": "https://raw.githubusercontent.com/opencv/opencv/4.12.0/samples/data/right09.jpg"
+  },
+  "board/right11.jpg": {
+    "bytes": 25725,
+    "sha256": "2695e8f8e94eaef0bcfe56818090dada6dc76f53e30b77b97bea3a91080949db",
+    "url": "https://raw.githubusercontent.com/opencv/opencv/4.12.0/samples/data/right11.jpg"
+  },
+  "board/right12.jpg": {
+    "bytes": 24796,
+    "sha256": "07489b6a334fae390954bbbddedf03a0556163e5e364820838e881ebd3f33e0d",
+    "url": "https://raw.githubusercontent.com/opencv/opencv/4.12.0/samples/data/right12.jpg"
+  },
+  "board/right13.jpg": {
+    "bytes": 27379,
+    "sha256": "a576cc5e69668d65dd926366d103c4c77377e0cd71403e4e0fc278e335ed953c",
+    "url": "https://raw.githubusercontent.com/opencv/opencv/4.12.0/samples/data/right13.jpg"
+  },
+  "board/right14.jpg": {
+    "bytes": 25748,
+    "sha256": "e98bbe907610e9499d704bd0fe68d4adc158b19346cbc32f4cfe8a0014b1bd62",
+    "url": "https://raw.githubusercontent.com/opencv/opencv/4.12.0/samples/data/right14.jpg"
+  },
+  "dinosaur-frames.zip": {
+    "bytes": 22481295,
+    "sha256": "44c120f075ecbe5cee2d9d57a3c4d74a49a3159b3aa09baf5499b1f5eb324926",
+    "url": "https://data.votchallenge.net/sequences/16b8ec052460d2bafb4c96c6d4fe2156d6ab97b9eeac1937feba253e92f45c68a5c15d494638cbb38ea2ee65e92b9d09dc5eafaff242589fcc0b350904428749.zip"
+  },
+  "dinosaur-labels.zip": {
+    "bytes": 24627,
+    "sha256": "6a0ea5bbc8611c80f1cd91cd1454db81cb3c757d56902457e2695c479f9d55dc",
+    "url": "https://data.votchallenge.net/vot2016/main/dinosaur.zip"
+  },
+  "labels.zip": {
+    "bytes": 850723,
+    "sha256": "63c8de6423862297069c2daa9f1629f07cd89ec0c0384b57c97dadf2f63bf6f3",
+    "url": "https://motchallenge.net/data/3DZeF20Lables.zip"
+  },
+  "sphere-frames.zip": {
+    "bytes": 3586344,
+    "sha256": "5d6bf518b315640666fe2dba216fab1b1a99a285548edeff1ac003650fc611f4",
+    "url": "https://data.votchallenge.net/sequences/3775755db468727c6c7c1b6d55164a08bc5a1afa294ca12c4e6f5d400f5544ebde09834569218148c9f5096216fe5609728bfc6313881d025986d0c9ee169685.zip"
+  },
+  "sphere-labels.zip": {
+    "bytes": 15686,
+    "sha256": "926e611a4fadf1d2648d653565bdcfb128c2ab4cb3feae7e62122780c8d48def",
+    "url": "https://data.votchallenge.net/vot2016/main/sphere.zip"
+  },
+  "vot2016-main.json": {
+    "bytes": 64639,
+    "sha256": "f98c70453f93a93e1defd59458348771ac5dd1039d355e2ab8d444116eecb96b",
+    "url": "https://data.votchallenge.net/vot2016/main/description.json"
+  },
+  "vot2019-main.json": {
+    "bytes": 66163,
+    "sha256": "372c74e3cc7ee8f2ff5f446cddee59fdcf36daf3b80f8a8a592dd8e8f0ad6fb3",
+    "url": "https://data.votchallenge.net/vot2019/main/description.json"
+  },
+  "z1.mp4": {
+    "bytes": 86740128,
+    "sha256": "8d1ab56a545ce56131a4407df9f5003e5a23519f9aa57206f59d650fd5c0a80a",
+    "url": "https://motchallenge.net/sequenceVideos/ZebraFish-01-raw.mp4"
+  },
+  "z2.mp4": {
+    "bytes": 11448154,
+    "sha256": "6df04c468ee810db935f2189767aa53ed93788d18977da2f50663c28dbacd2c8",
+    "url": "https://motchallenge.net/sequenceVideos/ZebraFish-02-raw.mp4"
+  },
+  "z3.mp4": {
+    "bytes": 22015716,
+    "sha256": "a9fdbb53b3a6c6e8dcd4976fa4c3c115191b62353826472e0c3d8c823e52be63",
+    "url": "https://motchallenge.net/sequenceVideos/ZebraFish-03-raw.mp4"
+  },
+  "z4.mp4": {
+    "bytes": 12012895,
+    "sha256": "b3dc63a1168b012ddb3b9183ccad22f7a6532f829c1f987c90b058aae6d1b47c",
+    "url": "https://motchallenge.net/sequenceVideos/ZebraFish-04-raw.mp4"
+  }
+}

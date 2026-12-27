@@ -129,3 +129,13 @@ python -m vista_lab depth --points centres.csv --rig rig.json
 ```
 
 Read the [marker study](../output/pdf/VISTA-Lab-Stereo-Tracking.pdf) and [real scene validation](../output/pdf/VISTA-Lab-Stereo-Validation.pdf). To replicate the real comparison, obtain `im0.png`, `im1.png`, `disp0.pfm` and `calib.txt` from [Middlebury 2014 Adirondack](https://vision.middlebury.edu/stereo/data/scenes2014/datasets/Adirondack-perfect/) and run `python scripts/build_stereo_check.py --source /path/to/Adirondack-perfect`. The [archived results](../examples/research/depth/adirondack.json) include file digests, reference coverage and errors on the shared pixel set.
+## Validation tools for video labels
+
+Use **Compare second CSV** in Video labels after marking the first set. Use the same clip and zero-based frame numbers for both reviews. The second file stays separate. Shared hidden labels count for visibility agreement. Only jointly visible frames have a position distance. The first twelve conflicts are clickable. The full review queue and both sets of labels are in the ZIP. Record any adjudication in a new CSV. A second read by software cannot substitute for independent human annotation.
+
+```sh
+python -m vista_lab review --video clip.mp4 --labels first.csv --second-labels second.csv
+python -m vista_lab review --video clip.mp4 --labels first.csv --box 38 158 44 44
+```
+
+The second command initialises a correlation tracker from the first frame. Replace the example box with left, top, width and height in source pixels. Include a contrasting boundary and keep each side at least eight pixels. The box is the only supplied location. Frame zero is excluded. The output includes estimated centres and correlation values even when a later frame has no label. This local tracker can drift during large motions or scale changes. A high correlation alone does not identify an object.

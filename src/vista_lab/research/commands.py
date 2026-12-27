@@ -13,6 +13,7 @@ from ..hand.files import read_pair
 from ..hand.importer import import_pair
 from ..model import DetectionConfig
 from ..run import synthetic_run, video_run
+from .agreement import paired_review
 from .core import MODES, Study
 from .multi import TrackConfig, run_multi
 from .preset import Preset
@@ -29,7 +30,17 @@ def register(sub):
     choice.add_argument("--video", type=Path)
     choice.add_argument("--example", action="store_true")
     review.add_argument("--labels", type=Path)
+    review.add_argument(
+        "--second-labels", type=Path, help="Independent review of the same recording"
+    )
     profile = review.add_mutually_exclusive_group()
+    profile.add_argument(
+        "--box",
+        type=float,
+        nargs=4,
+        metavar=("X", "Y", "W", "H"),
+        help="Initial target box. Score from frame one.",
+    )
     profile.add_argument("--detector", type=Path)
     profile.add_argument("--preset", type=Path)
     review.add_argument("--threshold", type=float, default=5.0)
@@ -98,6 +109,12 @@ def compute(args: argparse.Namespace, store: Store) -> Study:
             raise ValueError(
                 "A video review needs --labels. Use Research modes to mark the centres."
             )
+        if args.box:
+            from .template import template_study
+
+            if not args.video or args.second_labels:
+                raise ValueError("Supply a local video and a single label file with --box.")
+            return template_study(args.video, args.box, args.labels, args.threshold)
         with TemporaryDirectory(dir=store.path.parent) as folder:
             path = args.video or Path(folder) / "fixture.avi"
             refs = demo_clip(path) if args.example else {}
@@ -107,6 +124,9 @@ def compute(args: argparse.Namespace, store: Store) -> Study:
             )
         if args.labels:
             refs = read_labels(args.labels, exp.meta["width"], exp.meta["height"])
+        if args.second_labels:
+            other = read_labels(args.second_labels, exp.meta["width"], exp.meta["height"])
+            return paired_review(exp.meta, refs, other, args.threshold)
         return evaluate(
             exp,
             refs,

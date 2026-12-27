@@ -246,3 +246,29 @@ def test_depth_interface(studio):
     with ZipFile(item.value.path()) as table:
         assert set(table.namelist()) == {"z_mm.npy", "valid.npy", "disparity_px.npy"}
     responsive(page)
+
+
+@pytest.mark.browser
+def test_independent_label_review(studio):
+    from playwright.sync_api import expect
+
+    page, url = studio
+    page.goto(url + "review")
+    ready(page)
+    page.click("#useTruth")
+    page.set_input_files(
+        "#secondLabels",
+        dict(
+            name="other.csv",
+            mimeType="text/csv",
+            buffer=b"frame_index,x_px,y_px,visible\n0,60,180,1\n1,,,0\n2,50,95,1\n",
+        ),
+    )
+    ready(page)
+    expect(page.locator("#agreementSummary")).to_contain_text("3 shared frames")
+    expect(page.locator("#reviewCount")).to_have_text("120 / 120")
+    expect(page.locator("#disputedFrames button")).to_have_count(2)
+    page.locator("#disputedFrames button").first.click()
+    page.click("#markHide")
+    expect(page.locator("#agreementResults")).to_be_hidden()
+    responsive(page)

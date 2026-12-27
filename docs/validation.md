@@ -11,3 +11,12 @@ The following decisions precede scoring the new evaluation sequences. These are 
 5. **Platform.** Run the packaged workbench, example analyses, offline report generation and automated tests. Report the actual OS and architecture. A hosted Mac test, if available, covers software only. Camera opening is opt-in and must be checked on the intended device.
 
 These criteria define the evaluation procedure. There is no universal pass threshold for these external data. Keep the original experiment results available for comparison.
+## Reproduction
+
+Use a local data directory outside Git. The [manifest](../configs/field-sources.json) lists public source URLs, file names, digests and sizes. Observe each dataset's terms. The application and unit tests remain offline. To retrieve missing source files for the complete research replication on a networked computer, run `python scripts/field_sources.py --source ../field-data --download`. For files obtained separately, omit `--download` to verify all inputs. Existing files are checked and never replaced. The scripts below use only local files.
+
+```sh
+python scripts/validate_tracking.py --source ../field-data
+```
+
+The single-target benchmark uses the centre of each published quadrilateral, treating every annotated frame as evaluable. The optional tracker receives only its first bounding rectangle. All other positions enter scoring after the trajectory is fixed. The [second readings](../examples/validation/second-readings.json) were made by an AI reviewer from unmarked source frames with a coordinate grid. All disagreements are retained, including the 35.2 px difference at ball3 frame 31. They describe the two centre definitions and reviewer uncertainty. The published quadrilaterals remain the scoring reference.
