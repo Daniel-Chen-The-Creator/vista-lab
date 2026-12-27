@@ -127,3 +127,10 @@
 ## Native macOS runner availability
 
 - GitHub reported that [the Apple Silicon job](https://github.com/Daniel-Chen-The-Creator/vista-lab/actions/runs/52129504258) failed before checkout. No hosted runner acquired the queued job after 15 minutes. The workflow now supports manual architecture selection and a separate Intel Mac attempt. The job has read-only access and requests no device.
+
+## 4.6.0 · Camera calibration and independent distance checks
+
+- Implemented a stereo chessboard fit, reserved-pose tests, export gates, resampling of raw image pairs and videos, and post-measurement marker reference import. The updated depth workbench accepts either camera JSON format. Added a printable stereo target and [calibration instructions](docs/validation.md#stereo-calibration-and-reference-depth).
+- Ran `python scripts/validate_rig.py --source <directory>` on 13 OpenCV stereo pairs. Reserved poses 11 to 14 gave a median row difference of 0.088 px and a median relative edge error of 0.387%. The unknown printed pitch precludes a physical scale claim.
+- Ran `python scripts/validate_range.py --source <directory>` on 108 KITTI pairs. Median absolute depth error was 0.177 m at 83.3% coverage. A separate breakdown records all points in moving-camera object boxes, including distinct speed ranges, unassigned speed and laser reference depth. Independent laser comparisons cover a driving scene.
+- All 26 targeted tests passed in Linux including Chromium, geometry, publication format, CLI and external reference handling. At 144 dpi OpenCV detected all 54 inner corners in the vector target raster. The next step is full installation and publication verification.

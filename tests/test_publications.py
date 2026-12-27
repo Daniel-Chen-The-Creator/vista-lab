@@ -34,6 +34,7 @@ def test_pdf_identity_and_palette():
         "Tracking-Study": 9,
         "Association-Study": 2,
         "Calibration-Target": 1,
+        "Stereo-Target": 1,
         "Hand-Simulation": 5,
         "Experiment": 4,
         "Demonstration": 2,

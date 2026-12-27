@@ -72,6 +72,8 @@ def sparse_pdf(study, path):
         else "Rectification, calibration and synchronized capture must precede measurement. Video timestamps are checked pairwise. The maximum permitted skew is "
         + f"{g['max_skew_ms']:g} ms. Matching timestamps alone cannot prove hardware synchronization."
     )
+    if c.get("reference_count"):
+        context = f"The experiment supplied {c['reference_count']} independent axial distances. {m['compared']} measurements could be compared. Reference distances were joined by frame after stereo reconstruction. Clock tolerance was {g['max_skew_ms']:g} ms."
     p.notes(
         [
             (

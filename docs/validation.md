@@ -42,3 +42,36 @@ python -m vista_lab sync --example --mode M1 --cycle 1 --anchor 99 --second-fram
 In **Sync replay**, select **Change sources or mapping**, set the example anchors above, select **Independent event CSV** and apply the mapping. Provide `frame_index,mode,cycle,finger,cycle_ms`. Use absolute zero-based video indices and local milliseconds in the selected cycle. Never reuse an anchor frame. Use distinct observations in increasing time for each finger. An event on a repaired timestamp is rejected. The CSV cannot establish whether two events were independently observed. Preserve the original signals and state how the labels were obtained.
 
 The sample pairs five fixture confirmations with constructed video frame indices. It illustrates rounding at 30 fps. Only the KITTI comparison uses recorded sensor timestamps. Its first and last events are fitted after subtracting the first timestamp from each sensor series. All 106 interior events are evaluated exactly once. The signed error is predicted local time minus recorded local time. Scan times refer to the scan timestamp. Individual laser points have different exposure times. None of these quantities measures hand actuation latency.
+
+## Stereo calibration and reference depth
+
+1. Print the [stereo chessboard](../output/pdf/VISTA-Lab-Stereo-Target.pdf) at actual size. The 10 by 7 squares define 9 by 6 interior corners. Disable scaling. Check the 50 mm bar and measure the horizontal and vertical extents of several squares. Divide by the number of squares. Reprint if the two pitches differ. The separate planar calibration target has a different pattern.
+2. Mount the board flat. Lock focus and resolution. Use the same horizontal camera pair for all recordings. Keep the full border visible to both cameras. Move the board across the field of view and tilt it about both axes. Obtain at least eight distinct fit poses and two further poses for independent checks. Use synchronised frames or hold the board still.
+3. Save camera images as `left01.png`, `right01.png`, `left02.png`, `right02.png` and so on in a private directory. Use zero-padded suffixes. The final `--hold-out` pairs in lexical order remain outside the fit. Repeated views, unmatched suffixes and inconsistent dimensions stop the run. Substitute the measured pitch for 20 in the following example.
+
+```sh
+python -m vista_lab depth --calibrate ../board --columns 9 --rows 6 --square-mm 20 --hold-out 2
+```
+
+4. Inspect `poses.csv` and `report.pdf` in the printed study directory. The export gate requires a fit RMS and a reserved vertical P95 of at most 2 px each and a median absolute relative edge error of at most 5%. A failed check withholds both camera files. The fit also screens for limited centre movement and tilt variation using the projective terms of the board homographies. Passing cannot validate a unit or an optical baseline. Compare with an independent physical measurement.
+5. For raw images or videos, load `rectification.json` in **Stereo 3D** under **Use local data** and **Load camera JSON**. For previously corrected views use `rig.json`. Load the left view first. Confirm geometry, then choose **Reconstruct local data**. A table of manually measured centres must use the corrected coordinate system. Changing focus, zoom, crop, camera order or resolution invalidates the original model.
+6. To check a moving coloured marker, measure its axial depth relative to the rectified left optical centre at independent times. Use real synchronised exposures. Align the recordings before import. Encoded timestamps alone cannot detect a common start offset. Save `frame_index,reference_z_mm` with unique zero-based indices and positive depths. Sparse labels are supported. Keep observations with failed detections in the denominator. The reference joins after reconstruction. The dense mode has a separate pixel-level evaluation. For the following CLI examples use the paths of the files generated above.
+
+```sh
+python -m vista_lab depth --images left.png right.png --rectification rectification.json --dense
+python -m vista_lab depth --videos left.avi right.avi --rectification rectification.json --reference-depth distances.csv
+python -m vista_lab depth --videos left.avi right.avi --rig rig.json --reference-depth distances.csv
+```
+
+### Reproduce the geometric checks
+
+```sh
+python scripts/validate_rig.py --source ../field-data
+python scripts/validate_range.py --source ../field-data
+```
+
+The [OpenCV 4.12.0 images](https://github.com/opencv/opencv/blob/4.12.0/samples/data/stereo_calib.xml) have no verified square size in this study. [The results](../examples/validation/rig.json) use one square as the unit. The validation re-detects corners after resampling each check image. The independent [KITTI raw data](https://www.cvlibs.net/datasets/kitti/raw_data.php) provide a different, metrically calibrated stereo rig. The two calibrations are never combined.
+
+For each laser scan the KITTI extrinsics and left rectification transform give points in camera coordinates. We project to the nearest integer pixel and keep the closest positive Z per pixel. We then sample the independently reconstructed depth at those pixels. **Bias** is the mean of accepted stereo Z minus laser Z. Absolute percentiles use the same accepted set. Coverage divides by all projected reference pixels. Laser returns inside a labelled 3D box can include road surface or background. A rolling scan, time offsets, calibration error and occlusion can all contribute to the differences. There is no per-return motion correction.
+
+The [numerical record](../examples/validation/range.json) includes an exploratory speed breakdown. For a return in one box, use the absolute change in the box centre along the rectified camera Z axis divided by the time between adjacent scan timestamps. Overlapping boxes and missing preceding poses form a separate group. The three speed intervals in metres per second are [0, 5), [5, 10) and [10, infinity). These are relative to the moving camera. Scene composition and depth differ with speed. The breakdown cannot isolate the effect of motion.

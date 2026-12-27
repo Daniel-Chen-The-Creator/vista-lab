@@ -302,3 +302,54 @@ def test_clock_interaction(studio):
     page.select_option("#syncCycle", "2")
     assert page.input_value("#syncChecks") == ""
     responsive(page)
+
+
+@pytest.mark.browser
+def test_raw_pair_import(studio):
+    import json
+
+    import cv2
+    from playwright.sync_api import expect
+    from test_rig import identity_rig
+
+    from vista_lab.research.stereo import example_stream
+
+    page, url = studio
+    page.goto(url + "depth")
+    ready(page)
+    page.click("#dpImport")
+    page.select_option("#dpKind", "images")
+    page.set_input_files(
+        "#dpRig",
+        dict(
+            name="rectification.json",
+            mimeType="application/json",
+            buffer=json.dumps(identity_rig()).encode(),
+        ),
+    )
+    ready(page)
+    expect(page.locator("#dpGeometryInfo")).to_contain_text("Raw views selected")
+    _, a, b, _ = next(example_stream())
+    for side, img in (("Left", a), ("Right", b)):
+        ok, data = cv2.imencode(".png", img)
+        assert ok
+        page.set_input_files(
+            "#dp" + side, dict(name=side + ".png", mimeType="image/png", buffer=data.tobytes())
+        )
+    page.set_input_files(
+        "#dpReference",
+        dict(name="ref.csv", mimeType="text/csv", buffer=b"frame_index,reference_z_mm\n0,940\n"),
+    )
+    page.check("#dpConfirm")
+    page.click("#dpStart")
+    ready(page)
+    expect(page.locator("#dpSummary")).to_contain_text("Compared 1 of 1")
+    with page.expect_download() as item:
+        page.locator('#dpLinks a[href$="rectification.json"]').click()
+    assert json.loads(item.value.path().read_text()) == identity_rig()
+    page.click("#dpImport")
+    page.click("#dpClearMaps")
+    expect(page.locator("#dpConfirm")).not_to_be_checked()
+    page.select_option("#dpKind", "points")
+    assert not page.locator("#dpReference").input_value()
+    responsive(page)

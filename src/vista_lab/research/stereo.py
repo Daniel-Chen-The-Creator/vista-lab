@@ -153,6 +153,31 @@ def points_file(source, rig, gates):
     return rows
 
 
+def depth_references(rows, source):
+    """Score external axial depth measurements only after completing reconstruction."""
+    checked = {}
+    with source.open(encoding="utf-8-sig", newline="") as stream:
+        reader = csv.DictReader(stream)
+        if sorted(reader.fieldnames or []) != ["frame_index", "reference_z_mm"]:
+            raise ValueError("Provide frame_index,reference_z_mm.")
+        for row in reader:
+            if None in row or None in row.values():
+                raise ValueError("Unexpected number of depth reference fields.")
+            i = number(int(row["frame_index"]), 0, len(rows) - 1, "Frame", integer=True)
+            if i in checked:
+                raise ValueError("Only one depth reference per frame is allowed.")
+            checked[i] = number(float(row["reference_z_mm"]), 0.001, 1e12, "Known depth")
+    if not checked:
+        raise ValueError("At least one independent depth reading is required.")
+    result = []
+    for row in rows:
+        ref = checked.get(row["frame_index"])
+        measured = row["z_mm"]
+        error = measured - ref if measured is not None and ref is not None else None
+        result.append({**row, "reference_z_mm": ref, "error_z_mm": error})
+    return result
+
+
 def sparse_study(rows, rig, gates, source, ids, *, detector=None, metadata=None):
     valid = [r for r in rows if r["status"] == "valid"]
     errors = [r["error_z_mm"] for r in valid if r["error_z_mm"] is not None]
@@ -199,7 +224,7 @@ def sparse_study(rows, rig, gates, source, ids, *, detector=None, metadata=None)
     )
 
 
-def stereo_video(files, rig, gates, cfg, previews=None):
+def stereo_video(files, rig, gates, cfg, previews=None, rectifier=None):
     rows = []
     with capture(files[0]) as a, capture(files[1]) as b:
         clocks = [Timeline("video_pts", stream.fps, stream.assumed_fps) for stream in (a, b)]
@@ -211,6 +236,8 @@ def stereo_video(files, rig, gates, cfg, previews=None):
             (left, tl), (right, tr) = one, two
             rig.check(left)
             rig.check(right)
+            if rectifier:
+                left, right = rectifier.pair(left, right)
             s1, s2 = clocks[0].advance(tl), clocks[1].advance(tr)
             u, v, reason = unique_pair(left, right, cfg)
             if s1.issue or s2.issue:
@@ -237,7 +264,22 @@ def run_depth(
     detector=None,
     options=None,
     previews=None,
+    rectifier=None,
+    references=None,
 ):
+    if references is not None and kind not in ("videos", "images"):
+        raise ValueError("Use external depth references with marker images or videos.")
+    if rectifier:
+        if rig or kind not in ("videos", "images", "dense"):
+            raise ValueError("Select raw stereo views and one rectification file.")
+        rig = rectifier.rig
+
+    def complete(study):
+        if rectifier:
+            study.configuration["preprocessing"] = "rectified in memory"
+            study.artifacts["rectification"] = rectifier.parameters
+        return study
+
     gates = gates or Gates()
     cfg = detector or DetectionConfig()
     options = options or DenseOptions()
@@ -259,7 +301,7 @@ def run_depth(
             points_file(files[0], rig, gates), rig, gates, "Measured image pairs", ids
         )
     if kind == "videos":
-        rows = stereo_video(files, rig, gates, cfg, previews)
+        rows = stereo_video(files, rig, gates, cfg, previews, rectifier)
         label = "Paired local videos"
     elif kind == "example":
         rows = []
@@ -278,16 +320,25 @@ def run_depth(
             ids = ["rectified-planes-v1"]
         else:
             left, right = [image_file(p, rig) for p in files]
+            if rectifier:
+                left, right = rectifier.pair(left, right)
             label = "Rectified local images"
         if previews:
             previews[0].append(left)
             previews[1].append(right)
         if kind in ("dense", "texture"):
-            return dense_study(
-                left, right, rig, gates, options, label, ids, previews[2] if previews else None
+            return complete(
+                dense_study(
+                    left, right, rig, gates, options, label, ids, previews[2] if previews else None
+                )
             )
         u, v, reason = unique_pair(left, right, cfg)
         rows = [measurement(0, None, rig, gates, u, v, invalid=reason)]
     else:
         raise ValueError("Select a supported stereo source.")
-    return sparse_study(rows, rig, gates, label, ids, detector=cfg)
+    metadata = {}
+    if references is not None:
+        rows = depth_references(rows, references)
+        metadata["reference_id"] = file_id(references)
+        metadata["reference_count"] = sum(row["reference_z_mm"] is not None for row in rows)
+    return complete(sparse_study(rows, rig, gates, label, ids, detector=cfg, metadata=metadata))

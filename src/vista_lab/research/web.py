@@ -88,7 +88,7 @@ def get(api, path):
     if frame:
         return api.respond(api.server.memory.frame(frame[1], int(frame[2])), "image/jpeg")
     request = re.fullmatch(
-        r"/api/studio/study/([0-9a-f]{32})/(bundle\.zip|report\.pdf|(?:study|preset|detector|filters|rig)\.json|depth\.npz|cloud\.ply|[a-z_]+\.csv)",
+        r"/api/studio/study/([0-9a-f]{32})/(bundle\.zip|report\.pdf|(?:study|preset|detector|filters|rig|rectification)\.json|depth\.npz|cloud\.ply|[a-z_]+\.csv)",
         path,
     )
     if request:

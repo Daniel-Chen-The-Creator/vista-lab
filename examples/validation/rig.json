@@ -1,0 +1,145 @@
+{
+  "baseline_squares": 3.327779270629938,
+  "poses": [
+    {
+      "median_after_px": 0.1110687255859375,
+      "median_before_px": 12.470123291015625,
+      "median_edge_error_pct": 0.4789195044423433,
+      "p95_after_px": 0.32638317346572876,
+      "pair": 1,
+      "split": "fit",
+      "suffix": "01"
+    },
+    {
+      "median_after_px": 0.0637664794921875,
+      "median_before_px": 13.055374145507812,
+      "median_edge_error_pct": 0.34358669130947206,
+      "p95_after_px": 0.2479143589735031,
+      "pair": 2,
+      "split": "fit",
+      "suffix": "02"
+    },
+    {
+      "median_after_px": 0.1285858154296875,
+      "median_before_px": 13.18756103515625,
+      "median_edge_error_pct": 0.2690004003000013,
+      "p95_after_px": 0.34624773263931274,
+      "pair": 3,
+      "split": "fit",
+      "suffix": "03"
+    },
+    {
+      "median_after_px": 0.1169891357421875,
+      "median_before_px": 12.986648559570312,
+      "median_edge_error_pct": 0.2837999434369354,
+      "p95_after_px": 0.2941436767578125,
+      "pair": 4,
+      "split": "fit",
+      "suffix": "04"
+    },
+    {
+      "median_after_px": 0.12772369384765625,
+      "median_before_px": 13.198173522949219,
+      "median_edge_error_pct": 0.31098184028520715,
+      "p95_after_px": 0.390175461769104,
+      "pair": 5,
+      "split": "fit",
+      "suffix": "05"
+    },
+    {
+      "median_after_px": 0.1235198974609375,
+      "median_before_px": 12.745353698730469,
+      "median_edge_error_pct": 0.4299757143343963,
+      "p95_after_px": 0.3198150396347046,
+      "pair": 6,
+      "split": "fit",
+      "suffix": "06"
+    },
+    {
+      "median_after_px": 0.09759521484375,
+      "median_before_px": 12.46337890625,
+      "median_edge_error_pct": 0.6550131598997089,
+      "p95_after_px": 0.24436414241790771,
+      "pair": 7,
+      "split": "fit",
+      "suffix": "07"
+    },
+    {
+      "median_after_px": 0.13712692260742188,
+      "median_before_px": 12.557884216308594,
+      "median_edge_error_pct": 0.5866788364599529,
+      "p95_after_px": 0.45540767908096313,
+      "pair": 8,
+      "split": "fit",
+      "suffix": "08"
+    },
+    {
+      "median_after_px": 0.09798431396484375,
+      "median_before_px": 12.701099395751953,
+      "median_edge_error_pct": 0.4364681808570192,
+      "p95_after_px": 0.2654533088207245,
+      "pair": 9,
+      "split": "fit",
+      "suffix": "09"
+    },
+    {
+      "median_after_px": 0.088592529296875,
+      "median_before_px": 12.720664978027344,
+      "median_edge_error_pct": 0.4968800655423933,
+      "p95_after_px": 0.24105098843574524,
+      "pair": 10,
+      "redetected_views": 2,
+      "remapped_median_px": 0.0844573974609375,
+      "split": "check",
+      "suffix": "11"
+    },
+    {
+      "median_after_px": 0.14826583862304688,
+      "median_before_px": 12.84765625,
+      "median_edge_error_pct": 0.3051159546433091,
+      "p95_after_px": 0.35671454668045044,
+      "pair": 11,
+      "redetected_views": 2,
+      "remapped_median_px": 0.142730712890625,
+      "split": "check",
+      "suffix": "12"
+    },
+    {
+      "median_after_px": 0.0705108642578125,
+      "median_before_px": 12.787399291992188,
+      "median_edge_error_pct": 0.39478785987725473,
+      "p95_after_px": 0.20141983032226562,
+      "pair": 12,
+      "redetected_views": 2,
+      "remapped_median_px": 0.0620269775390625,
+      "split": "check",
+      "suffix": "13"
+    },
+    {
+      "median_after_px": 0.06707382202148438,
+      "median_before_px": 12.640850067138672,
+      "median_edge_error_pct": 0.37595538457844135,
+      "p95_after_px": 0.20054125785827637,
+      "pair": 13,
+      "redetected_views": 2,
+      "remapped_median_px": 0.0693511962890625,
+      "split": "check",
+      "suffix": "14"
+    }
+  ],
+  "source": "OpenCV 4.12.0 stereo_calib.xml",
+  "summary": {
+    "accepted": true,
+    "check_pairs": 4,
+    "corners": 216,
+    "edges": 372,
+    "fit_pairs": 9,
+    "median_after_px": 0.08763885498046875,
+    "median_before_px": 12.758857727050781,
+    "median_edge_error_pct": 0.3868399323190497,
+    "p95_after_px": 0.24881553649902344,
+    "p95_edge_error_pct": 1.431218531283034,
+    "rms_px": 0.21964222112589807
+  },
+  "units": "board squares"
+}

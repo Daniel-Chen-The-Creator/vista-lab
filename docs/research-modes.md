@@ -2,7 +2,7 @@
 
 Install the [local workbench](../README.md#install-the-workbench) from the current source tree. Run `python -m vista_lab ui` and select **Research modes**. With the default port the address is `http://127.0.0.1:8765/research`. Each view has a working offline example. The stand-alone 4.0 HTML replay is a separate, frozen demonstration.
 
-A completed study has its own directory in `results/research/<study_id>/`. **Study files** lists previous runs. Download an individual PDF or the full ZIP. Each ZIP includes the study manifest, numerical tables, and a two-page English report. The manifest records parameters, source identifiers, package versions and summary metrics. Repeating an analysis creates a new study. Use `python -m vista_lab --home my-data ...` to isolate a project. Protect this directory like other research data.
+A completed study has its own directory in `results/research/<study_id>/`. **Study files** lists previous runs. Download an individual PDF or the full ZIP. Each ZIP includes the study manifest, numerical tables, and an English report. The manifest records parameters, source identifiers, package versions and summary metrics. Repeating an analysis creates a new study. Use `python -m vista_lab --home my-data ...` to isolate a project. Protect this directory like other research data.
 
 Browser imports stay on loopback. Use trusted local recordings. The browser accepts up to 128 MiB per file and 3,600 frames per preview with a 128 MiB compressed preview budget. A bounded cache holds temporary JPEG previews in memory. Recent previews may expire, especially across tabs. Reopen a video to reload its imagery. Temporary input files are released after decoding. Numeric results, annotations, hashes and run metadata persist locally. No input videos or identifying filenames are included in research downloads. No mode sends hand commands.
 
@@ -27,6 +27,17 @@ python -m vista_lab review --example
 python -m vista_lab review --video clip.mp4 --labels labels.csv --threshold 5
 python -m vista_lab review --video clip.mp4 --labels labels.csv --detector configs/blur-ball.json
 ```
+
+### Compare annotations and initialisation
+
+For a second read, hide overlays and have a different reviewer annotate an independent copy of the clip. Use separate data directories so that no draft is shared. In the first review, select **Compare second CSV** and load the other file. Jump to disputed frames, save the comparison before any adjudication and document the final decision. Agreement describes the two readers. It cannot establish the correctness of either reader. A separate CLI tracker accepts a starting rectangle in original pixels as left, top, width and height. Its initial frame is omitted from scoring.
+
+```sh
+python -m vista_lab review --video clip.mp4 --labels labels.csv --second-labels second.csv
+python -m vista_lab review --video clip.mp4 --labels labels.csv --box 38 158 44 44
+```
+
+The [validation protocol](validation.md) covers independent labels, occlusion flags, clock checkpoints, camera fitting and reference measurements.
 
 ### Reproduce the field study
 
@@ -115,7 +126,7 @@ Read the [parameter study](../output/pdf/VISTA-Lab-Parameter-Search.pdf), [trans
 
 1. Select **Stereo 3D** and **Moving marker**. Drag the 3D path or use the arrow keys. Jump to a rejection to inspect its two views. Five right observations are missing and three fail the row check. The remaining 113 of 121 observations enter the depth error calculation.
 2. In **Measure a corresponding point**, click the same feature in each image or enter original pixel coordinates. Add an independent known depth in millimetres if available. Press **Measure** to save a separate study. **Textured planes** provides a dense example. Click its map to inspect a pixel. Black areas have no accepted match.
-3. Select **Use local data** and choose rectified images, aligned videos or a CSV. Supply the left view first. **Load rig JSON** accepts the [example schema](../configs/stereo-example.json). Replace the values with the rectified projection parameters and measured baseline for your cameras. Confirm the geometry and press **Reconstruct local data**. Raw camera calibration and image rectification are external prerequisites.
+3. Select **Use local data** and choose images, synchronised videos or a CSV. Supply the left view first. **Load camera JSON** accepts a [rectified rig](../configs/stereo-example.json) for corrected views or a `rectification.json` file for raw views. Generate both with the [stereo calibration procedure](validation.md#stereo-calibration-and-reference-depth). Marker images and videos accept an optional independent depth CSV. Confirm the geometry and press **Reconstruct local data**.
 4. Image pairs must match the calibrated size. Video pairs must also have equal frame counts and corresponding timestamps. The default 5 ms skew limit checks file timestamps only. The sparse detector expects a unique marker. A CSV needs increasing `frame_index,left_x_px,left_y_px,right_x_px,right_y_px` with optional `time_ms` and `reference_z_mm`. Coordinates start at the upper left.
 5. The left camera defines the origin. X increases right, Y down and Z forward. Corrected disparity adds the right minus left principal column to the left minus right pixel column. Z equals horizontal focal length in pixels times baseline in mm divided by corrected disparity. The centre noise estimate omits calibration error. Rejected rows have no depth.
 6. Dense matching supports one rectified image pair. Use a search span divisible by 16 in matching-grid pixels. Half and quarter grids expand back to the original image size. The NPZ archive contains `disparity_px`, `z_mm` and `valid`. Unmatched values are undefined. PLY and CSV contain at most 14,000 sampled points.

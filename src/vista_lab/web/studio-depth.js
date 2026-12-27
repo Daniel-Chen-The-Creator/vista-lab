@@ -49,13 +49,15 @@
     <label>Source<select id="dpKind"><option value="dense">Images · dense depth</option><option value="images">Images · marker</option><option value="videos">Videos · marker</option><option value="points">Measured centres · CSV</option></select></label>
     <label><span id="dpLeftLabel">Left image</span><input type="file" id="dpLeft" accept="image/*"></label>
     <label id="dpRightField"><span id="dpRightLabel">Right image</span><input type="file" id="dpRight" accept="image/*"></label>
+    <label id="dpReferenceField" hidden>Independent Z readings (optional)<input id="dpReference" type="file" accept=".csv"><span class="muted">CSV columns are frame_index and reference_z_mm.</span></label>
     <div id="dpFileHelp" class="muted"></div>
-    <label class="check"><input type="checkbox" id="dpConfirm">The views are rectified and the calibration matches these images.</label>
+    <label class="check"><input type="checkbox" id="dpConfirm">I have checked the input geometry, camera order and calibration.</label>
     <button id="dpStart" class="round primary">Reconstruct local data</button>
    </div>
-   <div class="stack"><div class="headRow"><h2>Camera geometry</h2><label class="round">Load rig JSON<input id="dpRig" type="file" hidden accept=".json"></label></div>
+   <div class="stack"><div class="headRow"><h2>Camera geometry</h2><label class="round">Load camera JSON<input id="dpRig" type="file" hidden accept=".json"></label></div>
     <div class="two">${fields.map((args) => input(...args)).join("")}</div>
-    <div class="muted">Values initially describe the examples. Use your rectified projection matrices and measured baseline for local files.</div>
+    <div class="muted" id="dpGeometryInfo">For corrected views load rig.json. For raw views load rectification.json. Example geometry is for the practice data only.</div>
+    <button id="dpClearMaps" class="link" hidden>Use rectified inputs instead</button>
    </div>
    <div class="stack"><h2>Quality checks</h2>
     <div class="two">
@@ -126,6 +128,7 @@
       map = $("dpMap"),
       orbit = Orbit($("dpCloud"));
     const idList = ["dpLX", "dpLY", "dpRX", "dpRY"];
+    let cameraMaps = null;
     let data,
       dense,
       rig,
@@ -313,6 +316,7 @@
         : [["positions.csv", "Position CSV"]];
       if (s.valid) extra.push(["cloud.ply", "PLY"]);
       extra.push(["rig.json", "Calibration"]);
+      if (c.preprocessing) extra.push(["rectification.json", "Camera maps"]);
       links($("dpLinks"), data.study_id, extra);
       $("dpPair").hidden = $("dpMeasure").hidden = !data.previews.length;
       $("dpCurve").hidden = dense;
@@ -341,6 +345,13 @@
           ". Max row gap " +
           g.epipolar_px +
           " px. A missing reference leaves accuracy undefined.";
+      if (c.reference_count)
+        $("dpSummary").textContent +=
+          " Compared " +
+          s.compared +
+          " of " +
+          c.reference_count +
+          " supplied distances.";
       if (dense)
         table(
           "dpTable",
@@ -381,7 +392,9 @@
       const local = !["example", "texture"].includes(kind);
       let files;
       if (local) {
-        cfg.rig = localRig();
+        const geometry = localRig();
+        if (cameraMaps && kind !== "points") cfg.rectification = cameraMaps;
+        else cfg.rig = geometry;
         files =
           kind === "points"
             ? [$("dpLeft").files[0]]
@@ -390,11 +403,14 @@
           throw Error(
             kind === "points"
               ? "Choose a centre CSV."
-              : "Choose both rectified inputs.",
+              : "Choose both inputs from the same camera pair.",
           );
       }
-      if (["images", "videos"].includes(kind))
+      if (["images", "videos"].includes(kind)) {
         cfg.detector = Studio.detector("dpDetector");
+        const reference = $("dpReference").files[0];
+        if (reference) files.push(reference);
+      }
       if (["texture", "dense"].includes(kind)) cfg.options = matching();
       const result = await request("depth/" + kind, cfg, files);
       token++;
@@ -452,10 +468,32 @@
       $("dpSetup").open = true;
       $("dpSetup").scrollIntoView({ block: "center" });
     };
+    function updateGeometry() {
+      const coords = $("dpKind").value === "points";
+      $("dpConfirm").checked = false;
+      $("dpClearMaps").hidden = !cameraMaps;
+      for (const [key] of fields) $("dp" + key).readOnly = !!cameraMaps;
+      $("dpGeometryInfo").textContent = cameraMaps
+        ? coords
+          ? "CSV positions must already be rectified. Using the calibrated projection values only."
+          : "Raw views selected. Lens correction and rectification run locally before measurement. All exported points use the corrected views."
+        : "For corrected views load rig.json. For raw views load rectification.json. Example geometry is for the practice data only.";
+    }
+    $("dpClearMaps").onclick = () => {
+      cameraMaps = null;
+      updateGeometry();
+    };
+    for (const [key] of fields)
+      $("dp" + key).oninput = () => {
+        $("dpConfirm").checked = false;
+      };
     $("dpKind").onchange = () => {
+      updateGeometry();
       const kind = $("dpKind").value,
         coords = kind === "points",
         videos = kind === "videos";
+      $("dpReferenceField").hidden = !(videos || kind === "images");
+      $("dpReference").value = "";
       $("dpRightField").hidden = coords;
       $("dpRight").value = $("dpLeft").value = "";
       $("dpLeftLabel").textContent = coords
@@ -473,7 +511,7 @@
         ? "Use frame_index, left_x_px, left_y_px, right_x_px, right_y_px. Optional columns are time_ms and reference_z_mm."
         : videos
           ? "Use externally synchronized videos with equal frame counts and matching timestamps. Track a single coloured marker."
-          : "Use the original rectified image sizes. Dense matching works on textured surfaces. Marker mode expects one coloured marker.";
+          : "Use the original calibrated image sizes. Dense matching works on textured surfaces. Marker mode expects one coloured marker.";
     };
     $("dpKind").onchange();
     $("dpStart").onclick = () =>
@@ -485,16 +523,20 @@
         if (!f) return;
         if (f.size > 65536)
           throw Error("Use the small rectified rig JSON file.");
-        const object = JSON.parse(await f.text());
+        const source = JSON.parse(await f.text());
+        const raw = source?.format === "vista.rectification/1";
+        const object = raw ? source.rig : source;
         if (
+          !object ||
           object.rectified !== true ||
           fields.some(([k]) => !Number.isFinite(object[k]))
         )
           throw Error(
             "Expected rectified camera parameters in VISTA rig format.",
           );
+        cameraMaps = raw ? source : null;
         for (const [key] of fields) $("dp" + key).value = object[key];
-        $("dpConfirm").checked = false;
+        updateGeometry();
       });
     cv.forEach((canvas, which) => {
       canvas.onclick = (e) => {

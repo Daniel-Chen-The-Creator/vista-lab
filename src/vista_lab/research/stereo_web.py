@@ -9,6 +9,7 @@ from .core import KEY, manifest, number
 from .dense import DenseOptions, probe
 from .geometry import Gates, Rig
 from .media import Preview
+from .rectify import Rectification
 from .stereo import measurement, run_depth, sparse_study
 
 
@@ -62,15 +63,30 @@ def stereo_route(api, store, action):
             raise ValueError("Choose a depth map.")
         return probe(folder / "depth.npz", Rig(**info["configuration"]["rig"]), obj["x"], obj["y"])
     previews = [Preview(), Preview(), Preview()]
+    rectifier = None
+    references = None
     with TemporaryDirectory(dir=home) as d:
         if action in ("example", "texture"):
             cfg, files, rig = api.read_json(), [], None
         elif action in ("videos", "images", "dense", "points"):
             names = ["centres.csv"] if action == "points" else ["left.video", "right.video"]
-            cfg, files = parts(api, d, names)
+            if action in ("images", "videos"):
+                cfg, files = parts(api, d, [*names, "reference.csv"], minimum=2)
+                if len(files) == 3:
+                    references = files.pop()
+                    if references.stat().st_size > 2_000_000:
+                        raise ValueError("Choose a depth reference CSV below 2 MB.")
+            else:
+                cfg, files = parts(api, d, names)
             if action == "points" and files[0].stat().st_size > 2_000_000:
                 raise ValueError("Choose a coordinate CSV below 2 MB.")
-            rig = Rig(**cfg["rig"])
+            if "rectification" in cfg:
+                if "rig" in cfg or action == "points":
+                    raise ValueError("Use one raw image or video pair with camera rectification.")
+                rectifier = Rectification.parse(cfg["rectification"])
+                rig = None
+            else:
+                rig = Rig(**cfg["rig"])
         else:
             raise ValueError("Unknown stereo analysis.")
         study = run_depth(
@@ -81,6 +97,8 @@ def stereo_route(api, store, action):
             detector=DetectionConfig(**cfg.get("detector", {})),
             options=DenseOptions(**cfg.get("options", {})),
             previews=previews,
+            rectifier=rectifier,
+            references=references,
         )
     keys = [preview_key(api, clip) for clip in previews if clip.frames]
     return saved(api, study, previews=keys)
