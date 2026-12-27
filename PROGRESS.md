@@ -124,3 +124,6 @@
 - Added `research/checkpoints.py`, `sync --checkpoints`, event upload in the workbench, per-finger summaries, CSVs and a third report page. Prevented anchor reuse, stale file selection across sources, repeated events, invalid clocks and cross-cycle matching.
 - Ran `python scripts/validate_clock.py --source <directory>`. On 106 interior KITTI scan times the median absolute error was 0.096 ms and the P95 was 2.165 ms. Five constructed hand events were checked separately. Neither experiment measures a physical hand. Used `python -m vista_lab sync --example --mode M1 --cycle 1 --anchor 99 --second-frame 186 --second-ms 2900 --checkpoints examples/validation/synthetic-events.csv`.
 - All nine sync and browser checks passed, including the external simulation reference. The validation protocol gives the data layout. Next, build and verify the stereo calibration and range evaluation.
+## Native macOS runner availability
+
+- GitHub reported that [the Apple Silicon job](https://github.com/Daniel-Chen-The-Creator/vista-lab/actions/runs/52129504258) failed before checkout. No hosted runner acquired the queued job after 15 minutes. The workflow now supports manual architecture selection and a separate Intel Mac attempt. The job has read-only access and requests no device.
