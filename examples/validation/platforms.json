@@ -92,5 +92,64 @@
       ]
     }
   },
+  "mac_offline_run": {
+    "application_tests": {
+      "deselected": 13,
+      "passed": 173,
+      "pytest_filter": "not browser and not reference",
+      "seconds": 81.82
+    },
+    "browser_tests": {
+      "deselected": 175,
+      "passed": 11,
+      "pytest_filter": "browser",
+      "seconds": 102.37
+    },
+    "check": {
+      "camera": {
+        "status": "not requested"
+      },
+      "environment": {
+        "architecture": "arm64",
+        "macos": "26.7.3",
+        "opencv": "4.12.0",
+        "python": "3.11.9",
+        "release": "25.6.0",
+        "system": "Darwin",
+        "vista": "4.6.0"
+      },
+      "loopback": true,
+      "studies": [
+        {
+          "mode": "review",
+          "pages": 2,
+          "tables": 3
+        },
+        {
+          "mode": "multi",
+          "pages": 2,
+          "tables": 7
+        },
+        {
+          "mode": "sync",
+          "pages": 2,
+          "tables": 5
+        },
+        {
+          "mode": "tune",
+          "pages": 2,
+          "tables": 4
+        },
+        {
+          "mode": "depth",
+          "pages": 2,
+          "tables": 2
+        }
+      ]
+    },
+    "revision": "23d800bfe741248ab8f29a05ceccde9cf30c47e8",
+    "url": "https://github.com/Daniel-Chen-The-Creator/vista-lab/actions/runs/52134406755",
+    "verified_wheels": 23
+  },
   "revision": "8b142148dcc73d12eb846a671a53c8e652e707d9"
 }

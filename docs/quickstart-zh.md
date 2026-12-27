@@ -39,6 +39,8 @@ python -m vista_lab ui
 
 ## 4.6.0 离线包和本机自检
 
+[原生 Mac 测试](https://github.com/Daniel-Chen-The-Creator/vista-lab/actions/runs/52134406755)在 macOS 26.7.3 和 arm64 上通过了 173 项应用测试及 11 项浏览器测试。Intel 版完成了包校验，尚未在 Intel Mac 上运行。
+
 离线包适用于 macOS 13 及以上和 CPython 3.11，需要先安装 Python。原生 Apple 芯片用 arm64 包，Intel 用 x86_64 包。终端执行 `python3.11 -c "import platform; print(platform.machine())"` 可检查当前 Python 的架构。
 
 解压对应的离线包，保留同级的 `vista-lab` 和 `vista-wheels` 两个目录。从终端进入 `vista-lab` 后逐行执行以下命令。校验应显示 23 个包通过。失败时请先检查架构和文件完整性。

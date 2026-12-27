@@ -542,8 +542,8 @@ def motion(p, stereo):
 
 def reproduce(p):
     checked = data("platforms")
-    mac = checked["installed_tests"]["hosted_mac"]["environment"]
-    hosted = checked["hosted_run"]
+    hosted = checked["mac_offline_run"]
+    mac = hosted["check"]["environment"]
     p.page(
         "08   Reproduction and limits",
         "Scope of the evidence",
@@ -565,14 +565,14 @@ def reproduce(p):
             ),
             (
                 "04   Software verification",
-                f"Linux x86-64 and macOS {mac['macos']} on {mac['architecture']} passed all five installed examples and the PDF, CSV and loopback checks. The hosted Mac passed {hosted['passed']} tests with browser and external data cases excluded. Camera access requires a local check. No actuator was operated.",
+                f"Linux x86-64 and macOS {mac['macos']} on {mac['architecture']} passed all five examples. After installation from {hosted['verified_wheels']} local wheels, the hosted Mac passed {hosted['application_tests']['passed']} application tests and {hosted['browser_tests']['passed']} browser tests. Camera access requires a local check. No actuator was operated.",
             ),
         ],
         top=195,
         step=104,
         size=11.1,
     )
-    cite(p, 610, "Native Mac test log", hosted["url"])
+    cite(p, 610, "Native Mac installation and browser tests", hosted["url"])
     cite(p, 638, "Evaluation source    /    VISTA Lab 4.6.0", f"{REPO}/tree/{CODE}")
     cite(p, 666, "Protocol, sources and reproduction commands", "docs/validation.md")
     cite(p, 694, "Dataset URLs and SHA-256 digests", "configs/field-sources.json")

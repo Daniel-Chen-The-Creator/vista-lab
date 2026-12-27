@@ -196,8 +196,12 @@ def test_field_links_measures_and_source_tables():
     assert f"{groups['speed_under_5']['p95_abs_m']:.3f}" in pages[7]
     assert "No actuator was operated" in pages[8]
     platforms = read("platforms")
-    assert platforms["hosted_run"]["url"] in links
-    assert str(platforms["hosted_run"]["passed"]) in pages[8]
+    mac = platforms["mac_offline_run"]
+    assert mac["url"] in links
+    for key in ("application_tests", "browser_tests"):
+        assert str(mac[key]["passed"]) in pages[8]
+    assert mac["check"]["camera"] == {"status": "not requested"}
+    assert mac["check"]["studies"] == platforms["installed_tests"]["linux"]["studies"]
     assert (
         platforms["installed_tests"]["linux"]["studies"]
         == platforms["installed_tests"]["hosted_mac"]["studies"]
