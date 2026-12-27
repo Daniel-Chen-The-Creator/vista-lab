@@ -1,6 +1,6 @@
 # Reproduction and offline installation
 
-The [standalone installation and run guide](../output/pdf/VISTA-Lab-Installation-and-Run-Guide.pdf) walks through the tagged 4.0.0 release on macOS. See page 12 for expected results and page 13 for the two-computer offline procedure.
+The [standalone installation and run guide](../output/pdf/VISTA-Lab-Installation-and-Run-Guide.pdf) covers 4.6.0 on macOS. See page 12 for expected results, page 13 for the offline procedure and pages 15 to 16 for the five modes and the Mac checks.
 
 ## Installation with local wheels
 
@@ -25,6 +25,14 @@ python -m pytest -q -rs
 ```
 
 On a networked machine, a fresh terminal restores normal pip behaviour. Runtime dependencies are fixed in [pyproject.toml](../pyproject.toml). The [requirements file](../requirements.txt) includes exact transitive versions and the base tests. The virtual environment is intentionally excluded from distribution.
+
+## Native checks and prepared Mac caches
+
+Use CPython 3.11 on macOS 13 or later. Check the running interpreter with `python3.11 -c "import platform; print(platform.machine())"`. The supplied caches target native `arm64` and `x86_64` separately. Keep `vista-wheels` and `vista-lab` side by side. Verify the prepared download from inside the source directory with `python3.11 scripts/verify_mac_cache.py` before installing. The [pinned hashes](../configs/macos-wheels.json) cover all dependencies plus setuptools 84.2.1 and wheel 0.48.0. A fresh download of a compatible distribution can have different filenames. Only use the exact inventory for the prepared caches.
+
+After installation, run `python scripts/check_platform.py --output results/check.json`. This writes a new JSON record with OS, architecture, CPython, OpenCV and workbench versions, the five temporary example studies and loopback status. It does not open a camera. Use a new output name for each repeat. To check access on your own machine, close other camera applications and deliberately run `python scripts/check_platform.py --camera-index 0 --output results/camera-check.json` using the appropriate index. One frame is read into memory before release. Record the camera model separately.
+
+The [first completed Mac run](https://github.com/Daniel-Chen-The-Creator/vista-lab/actions/runs/52132840724) covered package installation and non-browser tests on macOS 26.7.3. [Recorded checks](../examples/validation/platforms.json) include architecture and CPython versions. The [hosted workflow](../.github/workflows/macos-check.yml) now also verifies local wheel installation and browser behaviour when a runner is available. The hardware and the target browser require their own checks. The [field protocol](validation.md) describes separate public-data runs and the limits of their evidence. Rebuilding the English field report from its checked-in numerical records needs no video downloads.
 
 ## Verification sequence
 
@@ -71,6 +79,8 @@ The following commands rebuild the original plan, installation manual, presentat
 ```sh
 python scripts/build_plan.py
 python scripts/build_install_guide.py
+python scripts/build_stereo_target.py
+python scripts/build_field_validation.py
 python scripts/build_demo_guide.py
 python scripts/build_hand_study.py
 python -m vista_lab calibrate --print-board output/pdf/VISTA-Lab-Calibration-Target.pdf

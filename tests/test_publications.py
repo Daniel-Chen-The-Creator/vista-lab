@@ -8,6 +8,7 @@ import pandas as pd
 from pypdf import PdfReader
 from pypdf.generic import ContentStream
 
+from vista_lab import __version__
 from vista_lab.cli import parser
 from vista_lab.db import Store
 from vista_lab.hand.evaluation import challenge_gate, evaluate_batch
@@ -31,6 +32,7 @@ def test_pdf_identity_and_palette():
         "Stereo-Tracking": 2,
         "Stereo-Validation": 2,
         "Outstanding-Work": 4,
+        "Field-Validation": 9,
         "Tracking-Study": 9,
         "Association-Study": 2,
         "Calibration-Target": 1,
@@ -39,7 +41,7 @@ def test_pdf_identity_and_palette():
         "Experiment": 4,
         "Demonstration": 2,
         "Research-Collection": 31,
-        "Installation-and-Run-Guide": 14,
+        "Installation-and-Run-Guide": 16,
     }
     for art, count in required.items():
         pdf = PdfReader(PDF / ("VISTA-Lab-" + art + ".pdf"))
@@ -134,7 +136,9 @@ def test_installation_guide_links_and_commands():
     assert {target for source, target in destinations if source == 0} == set(range(1, count))
     assert all((source, 0) in destinations for source in range(1, count))
     assert {u.rsplit("/", 1)[-1] for u in external} >= {
-        "v4.0.0.zip",
+        f"v{__version__}.zip",
+        "VISTA-Lab-Stereo-Target.pdf",
+        "VISTA-Lab-Field-Validation.pdf",
         "VISTA-Lab-Replay.html",
         "VISTA-Lab-Synthetic-Hand.zip",
         "VISTA-Lab-Calibration-Target.pdf",
@@ -151,4 +155,50 @@ def test_installation_guide_links_and_commands():
         "repeat",
         "validate-events",
         "hand-demo",
+        "review",
+        "multi",
+        "sync",
+        "tune",
+        "depth",
     } <= commands
+    assert "study.json" in manual.pages[14].extract_text()
+    assert __version__ in manual.pages[0].extract_text()
+
+
+def test_field_links_measures_and_source_tables():
+    root = EXAMPLES / "validation"
+    paper = PdfReader(PDF / "VISTA-Lab-Field-Validation.pdf")
+    assert [paper.get_destination_page_number(dest) for dest in paper.outline] == list(range(9))
+    pages = [p.extract_text() for p in paper.pages]
+    links = [link.get_object()["/A"]["/URI"] for p in paper.pages for link in p.get("/Annots", [])]
+    assert len(links) == 15
+    for link in links:
+        assert link.startswith("https://")
+        if "/vista-lab/blob/" in link:
+            relative = link.split("/vista-lab/blob/")[1].split("/", 1)[1]
+            assert (ROOT / relative).is_file()
+
+    def read(key):
+        return json.loads((root / f"{key}.json").read_text())
+
+    clips = read("tracking")["clips"]
+    assert f"{sum(c['frames'] for c in clips):,}" in pages[0]
+    for clip in clips:
+        assert f"{clip['change_px']:+.4f}" in pages[1]
+        assert f"{clip['hits_after_initialisation']['initialised']['hit_rate']:.1%}" in pages[2]
+    for clip in read("occlusion")["clips"]:
+        for key in ("motion", "last"):
+            assert f"{clip[key]['idf1']:.2%}" in pages[3]
+    assert f"{read('clock')['camera_to_scan']['p95_abs_ms']:.3f}" in pages[4]
+    assert f"{read('rig')['summary']['median_after_px']:.3f} px" in pages[5]
+    groups = read("range")["summary"]
+    assert f"{groups['all']['reference']:,}" in pages[6]
+    assert f"{groups['speed_under_5']['p95_abs_m']:.3f}" in pages[7]
+    assert "No actuator was operated" in pages[8]
+    platforms = read("platforms")
+    assert platforms["hosted_run"]["url"] in links
+    assert str(platforms["hosted_run"]["passed"]) in pages[8]
+    assert (
+        platforms["installed_tests"]["linux"]["studies"]
+        == platforms["installed_tests"]["hosted_mac"]["studies"]
+    )

@@ -8,7 +8,7 @@
 
 ## 在 Mac 上安装
 
-[英文安装与运行指南 PDF](../output/pdf/VISTA-Lab-Installation-and-Run-Guide.pdf) 共 14 页，可点击封面目录跳转。首次安装从第 3 页开始，离线安装看第 13 页，重新启动及常见故障看第 14 页。
+[英文安装与运行指南 PDF](../output/pdf/VISTA-Lab-Installation-and-Run-Guide.pdf) 现为 4.6.0 版，共 16 页。首次安装从第 3 页开始，离线安装看第 13 页，重启与常见故障看第 14 页，研究模式与设备自检看第 15 至 16 页。
 
 建议使用 Python 3.11。打开「终端」，输入 `python3.11 --version` 检查。如果提示找不到命令，请先从 [Python 官方下载页](https://www.python.org/downloads/macos/) 安装适合你的版本。不要修改 macOS 系统自带的 Python。
 
@@ -36,6 +36,25 @@ python -m vista_lab ui
 source .venv/bin/activate
 python -m vista_lab ui
 ```
+
+## 4.6.0 离线包和本机自检
+
+离线包适用于 macOS 13 及以上和 CPython 3.11，需要先安装 Python。原生 Apple 芯片用 arm64 包，Intel 用 x86_64 包。终端执行 `python3.11 -c "import platform; print(platform.machine())"` 可检查当前 Python 的架构。
+
+解压对应的离线包，保留同级的 `vista-lab` 和 `vista-wheels` 两个目录。从终端进入 `vista-lab` 后逐行执行以下命令。校验应显示 23 个包通过。失败时请先检查架构和文件完整性。
+
+```sh
+python3.11 scripts/verify_mac_cache.py
+python3.11 -m venv .venv
+source .venv/bin/activate
+python -m pip install --no-index -f ../vista-wheels -r requirements.txt
+python -m pip install --no-index -f ../vista-wheels -e .
+python -m pip check
+python scripts/check_platform.py --output results/check.json
+python -m vista_lab ui
+```
+
+自检会运行五个模式并检查 PDF、CSV 和本地网页。再次运行时更换输出文件名，已有记录会保留。默认跳过摄像头。要主动验证一帧读取和设备释放，先关闭占用摄像头的应用，停止工作台，再运行 `python scripts/check_platform.py --camera-index 0 --output results/camera-check.json`。按实际设备修改编号，仅在打算使用该相机时授权。程序只在内存读取一帧。
 
 ## 90 秒演示路线
 
@@ -108,12 +127,20 @@ python -m vista_lab analyze --video clip.mov --calibration results/desk.json --s
 2. 亲自复算静止抖动、急转弯滞后与至少一个失败片段。明确区分处理耗时和源时间上的响应滞后。
 3. 如需声称真实精度，请另采集获得授权的视频并独立标注，实测标定板和检查点。基础实验使用合成数据。扩展研究另有 VOT2016 视频与 Middlebury 双目图像的独立结果。
 4. 按课程规定说明 AI 在代码、文档和测试中的协助。只陈述自己实际完成并能独立说明的工作。V5 仅为未来设计，本轮没有驱动实体硬件。
+
 ## 研究模式
 
-使用当前主分支安装，启动工作台后点击 **Research modes**。默认访问地址为 `http://127.0.0.1:8765/research`。旧版单文件回放仅用于演示。每次评分独立保存到 `results/research`，详情见[英文操作说明](research-modes.md)。**Study files** 提供历史英文 PDF 和包含数据表的 ZIP。
+安装 4.6.0 后，在工作台点击 **Research modes**。默认访问地址为 `http://127.0.0.1:8765/research`。旧版单文件回放仅用于演示。每次评分独立保存到 `results/research`，详情见[英文操作说明](research-modes.md)。**Study files** 提供历史英文 PDF 和包含数据表的 ZIP。
 
 1. **Video labels** 打开本地视频，暂停后点选目标中心，用 H 标记遮挡，方向键逐帧移动。**Save draft** 保存草稿，**Score labels** 计算误差并导出。可先用 **Use practice labels** 检查流程。
 2. **Multi-target** 打开多个同色标记物的视频，选择编号、拖动时间条或点击 **Next interruption**。实线表示测量值，虚线表示预测值。在 **Scoring with labels** 导入含 `target_id` 的 CSV 后点击 **Run again**，即可计算 IDF1 和换号次数。
 3. **Sync replay** 把视频、仿真指令和 ADC 读数放在同一条时间轴上。默认将视频第 99 帧映射到仿真周期起点。点击 **Change sources or mapping** 可导入 HandSim ZIP、选择模式与周期，调整时间锚点、速率和误差容限。这里的同步关系由使用者设定，无法测量真实硬件延迟。
 4. **Auto-tune** 在开发视频上选参数，再用独立视频对比原配置。选择 **Two local videos** 可导入两段视频及各自的标注 CSV。**Preset JSON** 保存参数，**Apply to a new demo** 和 **Analyze another video** 用该配置创建新实验。覆盖率和误差应一起看。详见[调参实验](../output/pdf/VISTA-Lab-Parameter-Search.pdf)和[跨场景检验](../output/pdf/VISTA-Lab-Transfer-Check.pdf)。
-5. **Stereo 3D** 可在 **Moving marker** 查看三维轨迹，在 **Textured planes** 点选稠密深度图。**Use local data** 支持已校正的双目图像、同步视频或对应点 CSV。导入实际标定参数，确认左右次序和分辨率，再点击 **Reconstruct local data**。示例参数只适用于示例。详见[双目操作说明](research-modes.md#5-stereo-3d)。
+5. **Stereo 3D** 可在 **Moving marker** 查看三维轨迹，在 **Textured planes** 点选稠密深度图。**Use local data** 支持原始或已校正的双目图像、同步视频或对应点 CSV。导入实际标定参数，确认左右次序和分辨率，再点击 **Reconstruct local data**。示例参数只适用于示例。详见[双目操作说明](research-modes.md#5-stereo-3d)。
+
+### 复现实测与使用自己的设备
+
+- 阅读[英文实测报告](../output/pdf/VISTA-Lab-Field-Validation.pdf)和[实验步骤](validation.md)。单目标预设在新录像上的准确率很低。逐帧输出坐标不能保证锁定了正确的目标。
+- 两人分别标注同一段视频，避免查看对方草稿和算法结果。用 **Compare second CSV** 导入第二份标注，保存分歧记录后再校对。多目标标注可加 `occluded` 列。时间映射可导入 **Independent event CSV**，检查帧不能与锚点重复。
+- [双目标定板](../output/pdf/VISTA-Lab-Stereo-Target.pdf)和单相机平面标定板不同。按原尺寸横向打印，核对 50 mm 标尺，实测方格边长。相机位置、分辨率和焦距保持不变，拍摄位置与倾角各异的至少 10 对图片。将图片命名为 `left01.png`、`right01.png` 等并放入 `board`。运行 `python -m vista_lab depth --calibrate board --square-mm 20 --hold-out 2`，把 20 换成实测毫米数。末两对仅用于检验。
+- 打开输出目录中的 `report.pdf`，验证基线和已知距离后，再在 **Load camera JSON** 导入 `rectification.json` 处理原始画面，或导入 `rig.json` 处理已校正画面。可提供 `frame_index,reference_z_mm` 两列的外部测距 CSV，检查运动标记点沿左相机光轴的深度误差。

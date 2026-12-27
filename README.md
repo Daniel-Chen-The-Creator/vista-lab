@@ -10,9 +10,11 @@ VISTA Lab tracks coloured markers, scores labelled recordings, compares motion e
 
 ## Research modes
 
-**4.5.0 checkpoint** · [Remaining work and validation priorities (English PDF)](output/pdf/VISTA-Lab-Outstanding-Work.pdf) · [Tested revision](https://github.com/Daniel-Chen-The-Creator/vista-lab/commit/d26d5159fd02b73e1320fb48b02f72a0233bd049)
+**4.6.0** · [Field validation (English PDF)](output/pdf/VISTA-Lab-Field-Validation.pdf) · [Protocol and source data](docs/validation.md) · [Numerical results](examples/validation/) · [Stereo chessboard](output/pdf/VISTA-Lab-Stereo-Target.pdf)
 
-Install the current `main` branch and select **Research modes** in the workbench. The archived 4.0.0 installation guide predates these five modes. See the [step-by-step mode guide](docs/research-modes.md) for data formats, scoring rules, examples and reproducibility.
+The workbench now compares two annotations, scores interruptions in identity tracking, checks held-out time events, fits stereo cameras and rectifies raw recordings. The [4.5.0 report](output/pdf/VISTA-Lab-Outstanding-Work.pdf) preserves the earlier questions. On the new recordings the frozen preset produced zero hits within 5 px after the first frame. The motion model retained 46 of 68 real occlusions. KITTI depth error reached a median of 0.177 m with 83.3% coverage. These are scene-specific observations.
+
+Install version 4.6.0 and select **Research modes** in the workbench. See the [step-by-step mode guide](docs/research-modes.md) for data formats, scoring rules, examples and reproducibility.
 
 | Mode | Example command | English report |
 | --- | --- | --- |
@@ -32,7 +34,7 @@ For a demonstration with no installation, download [VISTA-Lab-Replay.html](examp
 
 The [illustrated installation and run guide](output/pdf/VISTA-Lab-Installation-and-Run-Guide.pdf) covers the Mac setup step by step. Open page 2 for the stand-alone replay, page 3 for a new installation or page 14 for restart instructions and troubleshooting.
 
-Use CPython 3.11. On macOS, open Terminal in the unpacked project directory. If using Git, first run `git clone https://github.com/Daniel-Chen-The-Creator/vista-lab.git` and `cd vista-lab`.
+Use CPython 3.11. The supplied Mac wheels require macOS 13 or later. On macOS, open Terminal in the unpacked project directory. If using Git, first run `git clone https://github.com/Daniel-Chen-The-Creator/vista-lab.git` and `cd vista-lab`.
 
 ```sh
 python3.11 -m venv .venv
@@ -45,7 +47,7 @@ python -m vista_lab ui
 
 Open the printed `http://127.0.0.1:8765` address if needed. The default source is synthetic. Press Ctrl-C in Terminal to stop. On subsequent launches, run `source .venv/bin/activate` and `python -m vista_lab ui`. Use `ui --port 8766 --no-browser` for a different local port. The service only listens on loopback.
 
-**Verified environment.** Linux x86-64, CPython 3.11.18, NumPy 2.2.6, OpenCV 4.12.0.88, pandas 2.3.3, Matplotlib 3.10.8, ReportLab 4.4.9 and pytest 9.0.2. Binary package resolution was checked for macOS 13 on arm64 and x86-64. The Mac application, camera permissions and physical calibration still require local verification. See [offline installation and validation](docs/reproduction.md) for a wheel cache, optional browser checks and release tests.
+**Verified environment.** Linux x86-64, CPython 3.11.18, NumPy 2.2.6, OpenCV 4.12.0.88, pandas 2.3.3, Matplotlib 3.10.8, ReportLab 4.4.9 and pytest 9.0.2. Both sets of 23 macOS wheels were downloaded, matched to CPython 3.11 and checked for file integrity. After installation, `python scripts/check_platform.py` checks the five studies, the PDF and CSV outputs and the loopback service without opening a camera. A [hosted Apple silicon Mac](https://github.com/Daniel-Chen-The-Creator/vista-lab/actions/runs/52132840724) running macOS 26.7.3 and CPython 3.11.9 passed the five examples and 168 tests with browser and external reference cases excluded. Camera permissions and physical calibration require local verification. See [offline installation and validation](docs/reproduction.md) for a wheel cache, optional browser checks and release tests.
 
 ## A first experiment
 
@@ -101,7 +103,9 @@ The independent clean regression detected all 150 centres with 0.407 px radial R
 
 | Document | Contents |
 | --- | --- |
-| [Installation & Run Guide · 14 pages](output/pdf/VISTA-Lab-Installation-and-Run-Guide.pdf) | Standalone manual for version 4.0.0 with a linked contents page, offline setup and worked examples |
+| [Installation & Run Guide · 16 pages](output/pdf/VISTA-Lab-Installation-and-Run-Guide.pdf) | Standalone manual for version 4.6.0 with linked contents, offline setup and worked examples |
+| [Field validation · 9 pages](output/pdf/VISTA-Lab-Field-Validation.pdf) | Separate recordings, timing measurements, camera fit and independent laser depth |
+| [Stereo chessboard](output/pdf/VISTA-Lab-Stereo-Target.pdf) | 9 by 6 inner corners, 20 mm nominal pitch and a 50 mm scale check |
 | [Research collection · 31 pages](output/pdf/VISTA-Lab-Research-Collection.pdf) | Six bookmarked English documents |
 | [Research plan](output/pdf/VISTA-Lab-Research-Plan.pdf) | Hypotheses, architecture and original experimental design |
 | [Tracking study](output/pdf/VISTA-Lab-Tracking-Study.pdf) | Paired errors, uncertainty, recovery, prediction and failures, with [tables](examples/benchmark/) |

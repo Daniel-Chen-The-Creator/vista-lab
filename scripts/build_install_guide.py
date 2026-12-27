@@ -1,4 +1,4 @@
-"""Build the standalone, linked installation and run guide for the 4.0.0 workbench."""
+"""Build the standalone, linked installation and run guide for the 4.6.0 workbench."""
 
 import csv
 from pathlib import Path
@@ -10,7 +10,7 @@ from vista_lab.publication import BLACK, BLUE, BOLD, LEFT, MONO, RIGHT, SPAN, WH
 ROOT = Path(__file__).resolve().parents[1]
 DEST = ROOT / "output/pdf/VISTA-Lab-Installation-and-Run-Guide.pdf"
 REPO = "https://github.com/Daniel-Chen-The-Creator/vista-lab"
-VERSION = "4.0.0"
+VERSION = "4.6.0"
 TAG = f"v{VERSION}"
 RAW = f"{REPO}/raw/refs/tags/{TAG}"
 SRC = f"{REPO}/archive/refs/tags/{TAG}.zip"
@@ -36,6 +36,8 @@ SECTIONS = [
     ("verify", "Reproduce the studies"),
     ("offline", "Install without a network"),
     ("help", "Troubleshoot and restart"),
+    ("research", "Run five research modes"),
+    ("check", "Verify the Mac and stereo rig"),
 ]
 PAGES = {key: i for i, (key, _) in enumerate(SECTIONS, 1)}
 
@@ -151,20 +153,20 @@ def cover(g):
         LEFT,
         490,
         "Open the replay on page 2 to explore a recorded run. To analyse your own video, "
-        "begin on page 3. The first experiment needs no camera or robotic hand.",
+        "begin on page 3. Pages 15 and 16 cover the five research modes and local checks.",
         size=13.2,
         leading=18,
         bottom=509,
     )
     for i, (key, title) in enumerate(SECTIONS[1:]):
-        col, row = divmod(i, 7)
+        col, row = divmod(i, 8)
         x = LEFT + 269 * col
-        y = 548 + row * 26
+        y = 548 + row * 23
         g.line(x, y - 17, x + 251, y - 17, BLUE, 1.05)
         g.text(x, y, f"{i + 2:02d}", 10.4, BOLD)
         g.text(x + 29, y, title, 11.4, limit=221)
         g.pdf.linkRect("", key, Rect=box(x, y - 15, 251, 23), relative=0, thickness=0)
-    g.text(LEFT + 269, 704, "Select a section to open it.", 10.2, BOLD)
+    g.text(LEFT + 269, 709, "Select a section to open it.", 10.2, BOLD)
 
 
 def replay(g):
@@ -235,9 +237,9 @@ def source(g):
         196,
         1,
         "Download and extract the project",
-        "Save the versioned ZIP. In Finder, open Downloads. Double-click the ZIP once if your browser has not already extracted it. Open the vista-lab-4.0.0 folder.",
+        f"Save the ZIP. Open Downloads in Finder. Double-click the ZIP if needed. Open the extracted vista-lab-{VERSION} folder or the folder containing pyproject.toml.",
     )
-    g.jump(X, 258, "Download the 4.0.0 source ZIP", SRC)
+    g.jump(X, 258, f"Download the {VERSION} source ZIP", SRC)
     g.jump(X + 241, 258, "View the repository on GitHub", REPO)
     g.step(
         305,
@@ -330,7 +332,7 @@ def launch(g):
     g.code(400, "python -m pip check", "python -m vista_lab --version")
     g.body(
         474,
-        "Expect 'No broken requirements found.' followed by version 4.0.0. If a check fails, use the fixes on page 14 before starting the server.",
+        f"Expect 'No broken requirements found.' followed by version {VERSION}. If a check fails, use the fixes on page 14 before starting the server.",
     )
     g.step(536, 3, "Start the local workbench")
     g.code(554, "python -m vista_lab ui")
@@ -699,7 +701,7 @@ def verify(g):
     g.code(208, "python scripts/verify_clean.py", "python -m pytest -q -rs")
     g.body(
         282,
-        "Expect 150 detections and about 0.407 px RMSE. The ZIP on page 3 passed 119 tests and skipped four optional browser and external data checks.",
+        "Expect 150 detections and about 0.407 px RMSE. Optional tests can skip when the browser or external simulation files are unavailable. Investigate any failure.",
     )
     g.step(346, 2, "Rebuild the three experiments")
     g.code(
@@ -730,7 +732,7 @@ def offline(g):
     g.heading(
         "offline",
         "Offline setup",
-        "Use this route when the target Mac cannot go online. Both Macs need Python 3.11, the same processor architecture and a matching macOS version.",
+        "Use CPython 3.11 on macOS 13 or later. With the supplied offline bundle, skip step 1 and use its two folders directly. Otherwise prepare files on a matching Mac.",
     )
     g.step(
         192,
@@ -741,7 +743,7 @@ def offline(g):
     g.code(
         249,
         "python3.11 -m pip download -d ../vista-wheels --only-binary=:all: -r requirements.txt",
-        'python3.11 -m pip download -d ../vista-wheels "setuptools>=75" wheel',
+        "python3.11 -m pip download -d ../vista-wheels setuptools==84.2.1 wheel==0.48.0",
         x=LEFT,
         width=SPAN,
         size=9.6,
@@ -750,14 +752,14 @@ def offline(g):
         341,
         2,
         "Copy the source ZIP and the package folder",
-        "On the offline Mac, extract the project beside vista-wheels. Use a fresh environment on this Mac. Follow page 4, steps 1 and 3, in the extracted folder.",
+        "Extract the project beside vista-wheels. Enter the source folder. Follow page 4, steps 1 and 3. For the supplied bundle, verify all 23 files before installing.",
     )
     g.fill(X, 398, WIDTH, 79)
     g.text(X + 14, 421, "Same parent folder", 11.5, BOLD)
     g.line(X + 20, 431, X + 20, 464)
     for i, (item, desc) in enumerate(
         [
-            ("vista-lab-4.0.0/", "Source files and your new .venv"),
+            ("vista-lab/", "Source files and your new .venv"),
             ("vista-wheels/", "Downloaded package files"),
         ]
     ):
@@ -765,9 +767,10 @@ def offline(g):
         g.line(X + 20, y - 4, X + 35, y - 4)
         g.text(X + 43, y, item, 10.8, MONO)
         g.text(X + 218, y, desc, 11)
-    g.step(518, 3, "Install from the local files")
+    g.step(508, 3, "Check the supplied bundle and install locally")
     g.code(
-        534,
+        522,
+        "python scripts/verify_mac_cache.py",
         "python -m pip install --no-index -f ../vista-wheels -r requirements.txt",
         "python -m pip install --no-index -f ../vista-wheels -e .",
         "python -m pip check",
@@ -775,8 +778,8 @@ def offline(g):
         "python -m vista_lab ui",
     )
     g.body(
-        664,
-        "Expect a clean dependency check and version 4.0.0. If pip cannot find a package, compare the machines and repeat both downloads. Copy the full folder again.",
+        666,
+        f"Expect version {VERSION}. For your own downloads the checksum step is optional. If a bundle check fails, stop and check the CPU type and Python version before continuing.",
     )
     g.jump(X, 716, "Open the first experiment    /    06", "controls")
 
@@ -824,12 +827,104 @@ def help_page(g):
     g.paragraph(
         LEFT,
         699,
-        "Tests used Linux and CPython 3.11 for the Python commands and browser workflow. "
-        "Confirm macOS permissions, the local browser and physical calibration on your own equipment.",
+        "Tests on Linux and an Apple silicon Mac covered the five examples and local exports. "
+        "Confirm camera permissions, browser behaviour and physical calibration on your own equipment.",
         width=SPAN,
         size=10.8,
         leading=15,
         bottom=720,
+    )
+
+
+def research(g):
+    g.heading(
+        "research",
+        "Research modes",
+        "Start the workbench on page 5. Choose Research modes and open any example. To repeat from Terminal, stop the server with Control-C and run the matching line.",
+    )
+    g.step(194, 1, "Inspect each example")
+    g.table(
+        211,
+        ["View", "First action", "Result to inspect"],
+        [
+            ("Video labels", "Use practice labels", "Score labels at 5 px"),
+            ("Multi-target", "Select one trajectory", "IDs before and after overlap"),
+            ("Sync replay", "Select a finger", "Contact time and clock offset"),
+            ("Auto-tune", "Inspect individual recordings", "Loss on held-out clips"),
+            ("Stereo 3D", "Open Moving marker", "113 accepted pairs out of 121"),
+        ],
+        [132, 170, 218],
+        height=26,
+        size=10.3,
+    )
+    g.step(407, 2, "Reproduce the examples without a browser")
+    g.code(
+        425,
+        *(
+            f"python -m vista_lab {cmd} --example"
+            for cmd in ("review", "multi", "sync", "tune", "depth")
+        ),
+    )
+    g.step(
+        570,
+        3,
+        "Check the saved evidence",
+        "Open the new study folder in results/research. Read report.pdf, then compare the summary in study.json with the CSV tables. Keep each study ID with its data.",
+    )
+    g.note(
+        638,
+        "Local data",
+        "Use a new recording for a final test. Hide detector overlays during annotation and keep both reviewers' original labels. The data guide explains the import formats.",
+        lines=3,
+    )
+    g.jump(
+        LEFT, 716, "Data formats and worked examples", f"{REPO}/blob/{TAG}/docs/research-modes.md"
+    )
+    g.jump(
+        LEFT + 269, 716, "Read the field study", f"{RAW}/output/pdf/VISTA-Lab-Field-Validation.pdf"
+    )
+
+
+def check(g):
+    g.heading(
+        "check",
+        "Local verification",
+        "Run step 1 after installation. Steps 2 to 4 need your own equipment. Keep local recordings, calibration images and measurements on the experiment computer.",
+    )
+    g.step(191, 1, "Check the installation without a camera")
+    g.code(209, "python scripts/check_platform.py --output results/check.json")
+    g.body(
+        264,
+        "Verify the operating system, architecture and Python version. Expect five studies, loopback set to true and camera status 'not requested'. Use a new filename for a repeat.",
+        lines=3,
+    )
+    g.step(
+        333,
+        2,
+        "Check camera access only if intended",
+        "Close other camera apps. Replace 0 with your device index. Allow access only if you recognise the request. The check reads one frame in memory and releases the camera.",
+    )
+    g.code(392, "python scripts/check_platform.py --camera-index 0")
+    g.body(
+        446,
+        "Look for 'read and released' and the image dimensions. Record the camera model separately. For access problems, see page 14.",
+    )
+    g.step(
+        510,
+        3,
+        "Prepare independent stereo poses",
+        "Print the stereo target at actual size. Measure its pitch. Save at least ten paired images in a board folder as left01.png, right01.png and so on. Vary position and tilt.",
+    )
+    g.jump(X, 572, "Print the stereo chessboard", f"{RAW}/output/pdf/VISTA-Lab-Stereo-Target.pdf")
+    g.jump(X + 241, 572, "Follow the camera procedure", f"{REPO}/blob/{TAG}/docs/validation.md")
+    g.step(620, 4, "Use the measured pitch in millimetres")
+    g.code(
+        635, "python -m vista_lab depth --calibrate board --square-mm 20 --hold-out 2", size=10.2
+    )
+    g.body(
+        690,
+        "Replace 20 with your measurement. The last two pairs check the fit. Read report.pdf. Use rectification.json for raw views only after verifying the baseline.",
+        lines=3,
     )
 
 
@@ -850,6 +945,8 @@ def build(path=DEST):
         verify,
         offline,
         help_page,
+        research,
+        check,
     ):
         section(g)
     g.save()
