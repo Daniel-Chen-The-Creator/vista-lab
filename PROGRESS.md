@@ -104,3 +104,8 @@
 
 - Published the four-page English [remaining work report](output/pdf/VISTA-Lab-Outstanding-Work.pdf) for tested code `d26d515`. Rebuild it with `python scripts/build_outstanding_work.py`. Verified four bookmarks, five links against the tested revision, embedded fonts, the three-colour palette and all four publication checks. The short installation commands in the report assume an installed environment.
 - Resume with fresh independently labelled recordings. Both model settings reached the 25 px capped loss on the second real clip. Real occlusion identities, independently timed replay, measured moving stereo targets and a native Mac run remain open. No additional development or physical device run is scheduled.
+## 4.6 evaluation · Protocol and installation check
+
+- Resumed from `a9e954e` after verifying the remote main branch. Preserved the 4.5.0 results. Locked the real-data comparisons in [the validation protocol](docs/validation.md) before measuring the reserved sequences. Dataset files stay in a separate local directory.
+- Added `scripts/check_platform.py`. Ran `python scripts/check_platform.py` against 4.5.0 on Linux x86-64, CPython 3.11.18. All five example studies, PDF reads, CSV row counts and both web routes passed. No video device was present. An explicit `--camera-index` is required to request a single in-memory frame.
+- Next steps are a native macOS software check if accessible, independent annotation review, real occlusion and transfer tests, timing validation and physical distance comparisons.
