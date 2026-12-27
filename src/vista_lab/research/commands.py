@@ -76,6 +76,9 @@ def register(sub):
     sync.add_argument("--tolerance-ms", type=float, default=17.0)
     sync.add_argument("--second-frame", type=int)
     sync.add_argument("--second-ms", type=float)
+    sync.add_argument(
+        "--checkpoints", type=Path, help="CSV of independent events excluded from fitting"
+    )
 
     tune = sub.add_parser(
         "tune", help="Select a tracking preset using separate labelled recordings"
@@ -158,7 +161,15 @@ def compute(args: argparse.Namespace, store: Store) -> Study:
             args.second_ms,
         )
         return synchronize(
-            store, store.load(rid), batch_id=batch, mode=args.mode, cycle=args.cycle, clock=clock
+            store,
+            store.load(rid),
+            batch_id=batch,
+            mode=args.mode,
+            cycle=args.cycle,
+            clock=clock,
+            checkpoints=args.checkpoints.read_text(encoding="utf-8-sig")
+            if args.checkpoints
+            else None,
         )
     if args.task == "tune":
         params = Search(args.seed, args.miss_px, args.kalman_weight)

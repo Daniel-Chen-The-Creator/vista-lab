@@ -272,3 +272,33 @@ def test_independent_label_review(studio):
     page.click("#markHide")
     expect(page.locator("#agreementResults")).to_be_hidden()
     responsive(page)
+
+
+@pytest.mark.browser
+def test_clock_interaction(studio):
+    from pathlib import Path
+
+    from playwright.sync_api import expect
+
+    page, url = studio
+    page.goto(url + "sync")
+    ready(page)
+    page.click("#syncEdit")
+    page.check("#syncPair")
+    page.fill("#syncFrame", "99")
+    page.fill("#syncEndFrame", "186")
+    page.fill("#syncEndTime", "2900")
+    page.set_input_files(
+        "#syncChecks", Path(__file__).parents[1] / "examples/validation/synthetic-events.csv"
+    )
+    page.click("#syncApply")
+    ready(page)
+    expect(page.locator("#syncCheckSummary")).to_contain_text("5 of 5 held-out events")
+    expect(page.locator("#syncCheckTable tbody tr")).to_have_count(5)
+    with page.expect_download() as download:
+        page.locator('#syncLinks a[href$="checkpoints.csv"]').click()
+    assert "thumb" in download.value.path().read_text()
+    page.click("#syncEdit")
+    page.select_option("#syncCycle", "2")
+    assert page.input_value("#syncChecks") == ""
+    responsive(page)

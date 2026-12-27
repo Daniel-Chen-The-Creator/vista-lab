@@ -1,0 +1,6 @@
+frame_index,mode,cycle,finger,cycle_ms
+119,M1,1,thumb,680
+122,M1,1,index,760
+124,M1,1,middle,840
+127,M1,1,ring,920
+129,M1,1,pinky,1000

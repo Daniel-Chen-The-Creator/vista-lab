@@ -32,3 +32,13 @@ The benchmark uses the raw MP4 previews from [MOTChallenge 3D-ZeF20](https://mot
 Development included a comparison of four saturation and area choices and two gap lifetimes on all of 02 and the first 1,600 frames of 01. A 1,350 ms lifetime improved some IDF1 values but increased identity switches. The fixed 400 ms lifetime, minimum saturation 40 and 130 square pixel area threshold were kept. Both trackers use identical observations. Test labels are read after tracking. In **Multi-target**, choose **Elongated object** for this shape and add the optional `occluded` flag to a label CSV. Mark a partial overlap as `visible=1,occluded=1` when its centre is known. Hidden rows also count as interruptions.
 
 Each consecutive run of occlusion flags for a target is one episode. The measured matches on the two adjacent clear frames determine identity retention. The tool separates changed IDs, unavailable measurements and unlabelled boundaries. No predicted-only position earns retention. See `interruptions.csv` in each applicable study ZIP.
+## Timing checks
+
+```sh
+python scripts/validate_clock.py --source ../field-data
+python -m vista_lab sync --example --mode M1 --cycle 1 --anchor 99 --second-frame 186 --second-ms 2900 --checkpoints examples/validation/synthetic-events.csv
+```
+
+In **Sync replay**, select **Change sources or mapping**, set the example anchors above, select **Independent event CSV** and apply the mapping. Provide `frame_index,mode,cycle,finger,cycle_ms`. Use absolute zero-based video indices and local milliseconds in the selected cycle. Never reuse an anchor frame. Use distinct observations in increasing time for each finger. An event on a repaired timestamp is rejected. The CSV cannot establish whether two events were independently observed. Preserve the original signals and state how the labels were obtained.
+
+The sample pairs five fixture confirmations with constructed video frame indices. It illustrates rounding at 30 fps. Only the KITTI comparison uses recorded sensor timestamps. Its first and last events are fitted after subtracting the first timestamp from each sensor series. All 106 interior events are evaluated exactly once. The signed error is predicted local time minus recorded local time. Scan times refer to the scan timestamp. Individual laser points have different exposure times. None of these quantities measures hand actuation latency.

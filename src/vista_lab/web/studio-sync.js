@@ -77,6 +77,8 @@
    <label class="check"><input type="checkbox" id="syncPair">Derive rate from a second pair</label>
    <div id="syncSecond" class="two" hidden><label>Later video frame<input id="syncEndFrame" type="number" min="1"></label>
     <label>Later cycle time (ms)<input id="syncEndTime" type="number" step="any" min="0"></label></div>
+   <label>Independent event CSV (optional)<input type="file" accept=".csv" id="syncChecks"></label>
+   <div class="muted">Use frame_index, mode, cycle, finger, cycle_ms. Exclude both anchor frames. <button class="link" id="syncChecksClear">Clear events</button></div>
    <div class="tools"><button id="syncHere" class="round">Use current frame</button>
    <button id="syncReset" class="round">Reset timing</button><button class="primary round" id="syncApply">Apply mapping</button></div>
    <div class="muted">The map advances from the anchor at the selected rate. A sample is valid only inside the finger’s recorded interval and within tolerance. The nearest sample wins. Ties go to the earlier time.</div>
@@ -86,6 +88,7 @@
 <div class="panel result" id="syncEvidence" hidden>
  <div class="headRow"><h2>Coverage and contact timing</h2><div id="syncLinks"></div></div>
  <p id="syncSummary"></p>
+ <div id="syncCheckPanel" hidden><h3>Held-out clock errors</h3><p id="syncCheckSummary"></p><div class="scroll"><table id="syncCheckTable"></table></div></div>
  <div class="scroll"><table id="syncTable"></table></div>
  <p>Choose a linked frame to inspect a contact confirmation. A first hold is a distinct controller event. Neither value establishes grasp success or physical latency.</p>
 </div>`,
@@ -245,6 +248,7 @@
       cycleList();
     }
     function cycleList() {
+      $("syncChecks").value = "";
       const b = sources.batches.find((x) => x.id === $("syncBatch").value);
       select(
         "syncCycle",
@@ -252,6 +256,7 @@
       );
     }
     function runLimits() {
+      $("syncChecks").value = "";
       const id = $("syncRun").value;
       const run = sources.runs.find((r) => r.run_id === id);
       $("syncEndFrame").max = $("syncFrame").max = run.frame_count - 1;
@@ -278,6 +283,7 @@
       runLimits();
     }
     function reset() {
+      $("syncChecks").value = "";
       $("syncOffset").value = 0;
       $("syncTolerance").value = 17;
       $("syncRate").value = 1;
@@ -303,6 +309,12 @@
         cycle: Number($("syncCycle").value),
         clock,
       };
+      const checks = $("syncChecks").files[0];
+      if (checks) {
+        if (checks.size > 500000)
+          throw Error("Choose a timing CSV below 500 kB.");
+        params.checkpoints = await checks.text();
+      }
       const next = await request("sync/align", params);
       data = next;
       const d = data.detail,
@@ -387,7 +399,28 @@
         ],
         report,
       );
+      $("syncCheckPanel").hidden = !s.checkpoints;
+      if (s.checkpoints) {
+        const m = s.checkpoints;
+        $("syncCheckSummary").textContent =
+          m.within +
+          " of " +
+          m.count +
+          " held-out events within tolerance. Error is predicted minus supplied cycle time. Median and P95 use absolute errors.";
+        table(
+          "syncCheckTable",
+          ["Finger", "Pairs", "Bias (ms)", "Median (ms)", "P95 (ms)"],
+          d.checkpoint_stats.map((r) => [
+            r.finger,
+            r.count,
+            fmt(r.bias_ms),
+            fmt(r.median_abs_ms),
+            fmt(r.p95_abs_ms),
+          ]),
+        );
+      }
       links($("syncLinks"), next.study_id, [
+        ...(s.checkpoints ? [["checkpoints.csv", "Timing checks"]] : []),
         ["alignment.csv", "Alignment CSV"],
         ["contacts.csv", "Contacts CSV"],
       ]);
@@ -396,6 +429,9 @@
       track.move(c.anchor_frame);
       $("syncFirst").disabled = !s.matched;
     }
+    $("syncChecksClear").onclick = () => {
+      $("syncChecks").value = "";
+    };
     $("syncQuantity").onchange = lines;
     $("syncOverlay").onchange = () => track.move(track.i);
     $("syncRun").onchange = runLimits;
@@ -406,6 +442,9 @@
     $("syncHere").onclick = () => ($("syncFrame").value = track.i);
     $("syncBatch").onchange = modeList;
     $("syncMode").onchange = cycleList;
+    $("syncCycle").onchange = () => {
+      $("syncChecks").value = "";
+    };
     $("syncPair").onchange = () => {
       $("syncSecond").hidden = !$("syncPair").checked;
       $("syncRate").disabled = $("syncPair").checked;

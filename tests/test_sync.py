@@ -120,3 +120,43 @@ def test_full_hand_sync(source):
     assert thumb["contact_ms"] == 720 and thumb["first_hold_ms"] == 740
     assert thumb["frame_index"] == 121
     assert linked.summary["samples"] == 3250
+
+
+def test_checks_never_fit_the_map(source, tmp_path):
+    store, exp = source
+    cfg = Clock(99, 0, 1, 17, 186, 2900)
+    events = (Path(__file__).parents[1] / "examples/validation/synthetic-events.csv").read_text()
+    before = synchronize(store, exp, clock=cfg)
+    after = synchronize(store, exp, clock=cfg, checkpoints=events)
+    assert before.tables["alignment"] == after.tables["alignment"]
+    assert before.configuration == after.configuration
+    assert after.summary["checkpoints"]["within"] == 5
+    assert after.summary["checkpoints"]["p95_abs_ms"] == pytest.approx(40 / 3)
+    assert len(PdfReader(after.save(tmp_path) / "report.pdf").pages) == 3
+    modified = synchronize(store, exp, clock=cfg, checkpoints=events.replace(",680", ",780"))
+    assert modified.summary["checkpoints"]["within"] == 4
+    assert modified.tables["alignment"] == before.tables["alignment"]
+    for corrupt in [
+        events.replace("119,", "99,"),
+        events.replace("119,", "186,"),
+        events.replace("M1", "M0"),
+        events.replace("M1,1", "M1,2"),
+        events.replace("thumb", "no"),
+        events.replace(",680", ",nan"),
+        events.replace(",680", ",4000"),
+        events + "119,M1,1,thumb,680\n",
+        events + "130,M1,1,thumb,670\n",
+        events.splitlines()[0],
+    ]:
+        with pytest.raises(ValueError):
+            synchronize(store, exp, clock=cfg, checkpoints=corrupt)
+
+
+def test_real_timestamp_denominators():
+    data = json.loads((Path(__file__).parents[1] / "examples/validation/clock.json").read_text())
+    for comparison in ("camera_to_scan", "left_to_right"):
+        d = data[comparison]
+        assert d["anchors"] == [0, 107]
+        assert d["count"] == len(d["errors_ms"]) == 106
+        assert d["max_abs_ms"] == pytest.approx(max(map(abs, d["errors_ms"])))
+        assert d["bias_ms"] == pytest.approx(sum(d["errors_ms"]) / 106)

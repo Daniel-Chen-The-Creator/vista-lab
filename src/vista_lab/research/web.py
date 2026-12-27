@@ -228,7 +228,7 @@ def sync_route(api, store, action):
         return dict(batch_id=batch["batch_id"], **catalog(store))
     if action != "align":
         raise ValueError("Unknown synchronization request")
-    cfg = api.read_json()
+    cfg = api.read_json(1024 * 1024)
     exp = store.load(cfg["run_id"])
     meta = exp.meta
     if len(exp.samples) > 12000:
@@ -240,6 +240,7 @@ def sync_route(api, store, action):
         mode=cfg["mode"],
         cycle=cfg["cycle"],
         clock=Clock(**cfg["clock"]),
+        checkpoints=cfg.get("checkpoints"),
     )
     rid = meta["run_id"]
     cached = api.server.memory.contains(rid, len(exp.samples))

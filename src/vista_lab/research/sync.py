@@ -14,6 +14,7 @@ from ..hand import FINGERS, MODES
 from ..hand.files import read_pair
 from ..hand.importer import details, import_pair
 from ..model import Experiment
+from .checkpoints import check_events, timing_page
 from .core import Study, number
 from .paper import ResearchPaper, fmt
 
@@ -140,6 +141,7 @@ def synchronize(
     mode="M1",
     cycle: int | None = None,
     clock: Clock | None = None,
+    checkpoints: str | None = None,
 ):
     if exp.meta["status"] != "complete":
         raise ValueError("Select a complete visual recording.")
@@ -289,6 +291,10 @@ def synchronize(
         samples=sum(r["samples"] for r in finger_stats),
     )
     tables = dict(vision=line, alignment=alignments, contacts=contacts, fingers=finger_stats)
+    if checkpoints is not None:
+        summary, stats, checked = check_events(checkpoints, config, line, raw_times)
+        totals["checkpoints"] = summary
+        tables.update(checkpoint_stats=stats, checkpoints=checked)
     return Study(
         "sync", config, totals, dict(**tables, sample_usage=sample_usage), sync_pdf, tables
     )
@@ -381,4 +387,6 @@ def sync_pdf(study, path):
         ],
         step=107,
     )
+    if "checkpoints" in s:
+        timing_page(p, study)
     p.save()
